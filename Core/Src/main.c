@@ -62,6 +62,26 @@ static void MX_USART2_UART_Init(void);
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
 
+void init_printer() {
+	uint8_t init[] = {0x1B, 0x40}; // init (ESC @)
+	HAL_Delay(500); // delay in case printer needs to boot (not necessary but could be useful)
+	HAL_UART_Transmit(&huart2, init, sizeof(init), HAL_MAX_DELAY);
+}
+
+void print_image(const uint8_t bitmap[], unsigned int bitmap_length) {
+	const int num_rows = bitmap_length / PRINTER_WIDTH_BYTES;
+
+	// 0x1D 0x76 0x30 m xL xH yL yH
+	uint8_t print_image_header[] = {
+		  0x1D, 0x76, 0x30, PRINTER_MODE,
+		  PRINTER_WIDTH_BYTES, 0,
+		  num_rows, 0
+	};
+
+	HAL_UART_Transmit(&huart2, print_image_header, sizeof(print_image_header), HAL_MAX_DELAY);
+	HAL_UART_Transmit(&huart2, bitmap, bitmap_length, HAL_MAX_DELAY);
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -96,8 +116,6 @@ int main(void)
   MX_LPUART1_UART_Init();
   MX_USART2_UART_Init();
   /* USER CODE BEGIN 2 */
-  uint8_t init[] = {0x1B, 0x40}; // init (ESC @)
-  const char *msg = "Hello world!\n"; // \n will print automatically
 
   // 'SCR-20261129-lvcf', 384x247px
   const uint8_t image_bitmap [] = {
@@ -844,21 +862,8 @@ int main(void)
   	0xf7, 0xfe, 0xff, 0xff, 0xdf, 0xfd, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xe4, 0x49, 0x91
   };
 
-  const int num_rows = sizeof(image_bitmap) / PRINTER_WIDTH;
-
-  // 0x1D 0x76 0x30 m xL xH yL yH
-  uint8_t print_image_header[] = {
-		  0x1D, 0x76, 0x30, PRINTER_MODE,
-		  PRINTER_WIDTH_BYTES, 0,
-		  num_rows, 0
-  };
-
-  _Static_assert(sizeof(image_bitmap) == 48 * 247, "image size mismatch");
-
-  HAL_Delay(500); // delay in case printer needs to boot (not necessary but could be useful)
-  HAL_UART_Transmit(&huart2, init, sizeof(init), HAL_MAX_DELAY);
-  HAL_UART_Transmit(&huart2, print_image_header, sizeof(print_image_horizontal), HAL_MAX_DELAY);
-  HAL_UART_Transmit(&huart2, image_bitmap, sizeof(image_bitmap), HAL_MAX_DELAY);
+  init_printer();
+  print_image(image_bitmap, sizeof(image_bitmap));
 
   /* USER CODE END 2 */
 
