@@ -18,7 +18,8 @@
 /* USER CODE END Header */
 /* Includes ------------------------------------------------------------------*/
 #include "main.h"
-#include "string.h"
+#include <string.h>
+#include "tjpgd.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
@@ -27,12 +28,18 @@
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
+typedef struct {
+    uint8_t *src; 	// source image
+    uint32_t len; 	// source image length
+    int pos; 		// position in the array
+} JPG_IO;
 
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define PRINTER_WIDTH_BYTES 48
+#define IMG_WIDTH_PX 320
+#define PRINTER_WIDTH_BYTES IMG_WIDTH_PX / 8
 #define PRINTER_MODE 0
 
 /* USER CODE END PD */
@@ -47,6 +54,8 @@ UART_HandleTypeDef hlpuart1;
 UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
+uint8_t gray[100000]; // 100,000 bytes of ram (Need 320 x 240 total)
+uint8_t jpgd_work[3092]; // up to 3092 bytes for jpg decoding work
 
 /* USER CODE END PV */
 
@@ -68,8 +77,8 @@ void init_printer() {
 	HAL_UART_Transmit(&huart2, init, sizeof(init), HAL_MAX_DELAY);
 }
 
-void print_image(const uint8_t bitmap[], unsigned int bitmap_length) {
-	const int num_rows = bitmap_length / PRINTER_WIDTH_BYTES;
+void print_image(const uint8_t bitmap[], uint32_t len) {
+	const int num_rows = len / PRINTER_WIDTH_BYTES;
 
 	// 0x1D 0x76 0x30 m xL xH yL yH
 	uint8_t print_image_header[] = {
@@ -79,7 +88,54 @@ void print_image(const uint8_t bitmap[], unsigned int bitmap_length) {
 	};
 
 	HAL_UART_Transmit(&huart2, print_image_header, sizeof(print_image_header), HAL_MAX_DELAY);
-	HAL_UART_Transmit(&huart2, bitmap, bitmap_length, HAL_MAX_DELAY);
+	HAL_UART_Transmit(&huart2, bitmap, len, HAL_MAX_DELAY);
+}
+
+size_t jpgd_in_func(
+	JDEC* jdec,       /* Pointer to the decompression object */
+	uint8_t* buff,    /* Pointer to buffer to store the read data */
+	size_t ndata
+) {
+	JPG_IO *io = (JPG_IO *)jdec->device;
+
+	int bytes_left = io->len - io->pos;
+	if (ndata > bytes_left) ndata = bytes_left;
+
+	if (buff) memcpy(buff, io->src + io->pos, ndata);
+	io->pos += ndata;
+
+	return ndata;
+}
+
+int out_func (
+	JDEC* jdec,    /* Pointer to the decompression object */
+	void* bitmap,  /* Bitmap to be output */
+	JRECT* rect    /* Rectangle to output */
+) {
+	uint8_t *src = (uint8_t *)bitmap;
+	uint16_t width = rect->right - rect->left + 1;
+	for (uint16_t y = rect->top; y <= rect->bottom; y+= 1) {
+		memcpy(&gray[y * IMG_WIDTH_PX + rect->left], src, width);
+		src += width;
+	}
+	return 1;
+}
+
+int convert_to_grayscale(const uint8_t* jpg, uint32_t len) {
+	JDEC jdec;
+	JPG_IO io = {jpg, len, 0};
+
+	JRESULT res;
+
+    res = jd_prepare(&jdec, jpgd_in_func, jpgd_work, sizeof(jpgd_work), &io);
+
+    if (res != JDR_OK) return -1; // ERROR: something has gone wrong with taking in input!
+
+    res = jd_decomp(&jdec, out_func, 0);
+
+    if (res != JDR_OK) return -1; // ERROR: something has gone wrong decoding!
+
+    return 0; // image is finished -> in gray[]
 }
 
 /* USER CODE END 0 */
