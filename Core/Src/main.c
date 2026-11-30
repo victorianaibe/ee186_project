@@ -147,7 +147,7 @@ int convert_to_grayscale(const uint8_t* jpg, uint32_t len) {
 	    return -3;
 	}
 
-	printf("Beginning decoding!")
+	printf("Beginning decoding!");
 	uint32_t t0 = HAL_GetTick();
     res = jd_decomp(&jdec, out_func, 0);
     printf("decomp result %d in %lu ms\r\n", res, HAL_GetTick() - t0);
@@ -229,7 +229,7 @@ int main(void)
 
   if (!res) {
 	  printf("Converting to grayscale failed!");
-	  return;
+	  return 1;
   }
   atkinson_dithering(gray, bitmap, IMG_WIDTH_PX, IMG_WIDTH_PX * IMG_HEIGHT_PX);
 
