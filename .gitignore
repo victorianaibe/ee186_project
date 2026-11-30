@@ -16,7 +16,7 @@ build/
 # ---- Eclipse / CubeIDE workspace & machine-specific files ----
 .metadata/
 RemoteSystemsTempFiles/
-.settings/language.settings.xml
+**/.settings/language.settings.xml
 .osx.project
 *.launch.bak
 .cache/
