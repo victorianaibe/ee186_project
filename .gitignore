@@ -1,0 +1,36 @@
+# ---- STM32CubeIDE build output ----
+Debug/
+Release/
+build/
+*.o
+*.d
+*.su
+*.cyclo
+*.elf
+*.bin
+*.hex
+*.map
+*.list
+*.srec
+
+# ---- Eclipse / CubeIDE workspace & machine-specific files ----
+.metadata/
+RemoteSystemsTempFiles/
+**/.settings/language.settings.xml
+.osx.project
+*.launch.bak
+.cache/
+.clangd
+
+# ---- STM32CubeMX backups / temp ----
+*.ioc.bak
+*.bak
+MXTmpFiles/
+
+# ---- Editors / OS ----
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
+Thumbs.db

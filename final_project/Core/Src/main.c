@@ -22,17 +22,29 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "ov2640_regs.h" /* camera sensor settings */
-
+#include <stdio.h>
+#include <string.h>
+#include "tjpgd.h"
+#include "carys.h" // for testing!
 
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
 /* USER CODE BEGIN PTD */
+typedef struct {
+    uint8_t *src; 	// source image
+    uint32_t len; 	// source image length
+    int pos; 		// position in the array
+} JPG_IO;
 
 /* USER CODE END PTD */
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
+#define IMG_WIDTH_PX 320
+#define IMG_HEIGHT_PX 240
+#define PRINTER_WIDTH_BYTES (IMG_WIDTH_PX / 8)
+#define PRINTER_MODE 0
 
 /* USER CODE END PD */
 
@@ -43,15 +55,20 @@
 
 /* Private variables ---------------------------------------------------------*/
 I2C_HandleTypeDef hi2c1;
-
 SPI_HandleTypeDef hspi1;
 DMA_HandleTypeDef hdma_spi1_rx;
 DMA_HandleTypeDef hdma_spi1_tx;
+UART_HandleTypeDef hlpuart1;
+UART_HandleTypeDef huart2;
 
 /* USER CODE BEGIN PV */
 uint8_t photo[40000]; /* 40,000 bytes of RAM this is where the photo ends up and the DMA writes to this  */
 volatile uint32_t len=0; /* this is the size of the image */
 volatile uint8_t pressed=0;/* this is 1 if the button is pressed and the interrupt sets it and we use it in the main loop */
+
+uint8_t gray[100000]; // 100,000 bytes of ram (Need 320 x 240 total)
+uint8_t jpgd_work[8192]; // up to 3092 bytes for jpg decoding work
+uint8_t bitmap[PRINTER_WIDTH_BYTES * IMG_HEIGHT_PX];
 
 /* USER CODE END PV */
 
@@ -61,6 +78,9 @@ static void MX_GPIO_Init(void);
 static void MX_DMA_Init(void);
 static void MX_SPI1_Init(void);
 static void MX_I2C1_Init(void);
+static void MX_LPUART1_UART_Init(void);
+static void MX_USART2_UART_Init(void);
+
 /* USER CODE BEGIN PFP */
 
 /* USER CODE END PFP */
@@ -116,6 +136,121 @@ void sensor_table(const struct sensor_reg table[]){
 
 	}
 }
+
+int __io_putchar(int ch) {
+    HAL_UART_Transmit(&hlpuart1, (uint8_t *)&ch, 1, HAL_MAX_DELAY);
+    return ch;
+}
+
+void init_printer() {
+	uint8_t init[] = {0x1B, 0x40}; // init (ESC @)
+	HAL_Delay(500); // delay in case printer needs to boot (not necessary but could be useful)
+	HAL_UART_Transmit(&huart2, init, sizeof(init), HAL_MAX_DELAY);
+}
+
+void print_image(const uint8_t bitmap[], uint32_t len) {
+	const int num_rows = len / PRINTER_WIDTH_BYTES;
+
+	// 0x1D 0x76 0x30 m xL xH yL yH
+	uint8_t print_image_header[] = {
+		  0x1D, 0x76, 0x30, PRINTER_MODE,
+		  PRINTER_WIDTH_BYTES, 0,
+		  num_rows, 0
+	};
+
+	HAL_UART_Transmit(&huart2, print_image_header, sizeof(print_image_header), HAL_MAX_DELAY);
+	HAL_UART_Transmit(&huart2, bitmap, len, HAL_MAX_DELAY);
+}
+
+size_t jpgd_in_func(
+	JDEC* jdec,       /* Pointer to the decompression object */
+	uint8_t* buff,    /* Pointer to buffer to store the read data */
+	size_t ndata
+) {
+	JPG_IO *io = (JPG_IO *)jdec->device;
+
+	int bytes_left = io->len - io->pos;
+	if (ndata > bytes_left) ndata = bytes_left;
+
+	if (buff) memcpy(buff, io->src + io->pos, ndata);
+	io->pos += ndata;
+
+	return ndata;
+}
+
+int out_func (
+	JDEC* jdec,    /* Pointer to the decompression object */
+	void* bitmap,  /* Bitmap to be output */
+	JRECT* rect    /* Rectangle to output */
+) {
+	uint8_t *src = (uint8_t *)bitmap;
+	uint16_t width = rect->right - rect->left + 1;
+	for (uint16_t y = rect->top; y <= rect->bottom; y+= 1) {
+		memcpy(&gray[y * IMG_WIDTH_PX + rect->left], src, width);
+		src += width;
+	}
+	return 1;
+}
+
+int convert_to_grayscale(const uint8_t* jpg, uint32_t len) {
+	JDEC jdec;
+	JRESULT res;
+	JPG_IO io = {jpg, len, 0};
+
+    res = jd_prepare(&jdec, jpgd_in_func, jpgd_work, sizeof(jpgd_work), &io);
+
+    if (res != JDR_OK) {
+        printf("jd_prepare failed: %d\r\n", res);
+    	return -1; // ERROR: something has gone wrong with taking in input!
+    }
+
+	if (jdec.width > IMG_WIDTH_PX || jdec.height > 240) {
+	    printf("image too big for gray[]\r\n");
+	    return -3;
+	}
+
+	printf("Beginning decoding!");
+	uint32_t t0 = HAL_GetTick();
+    res = jd_decomp(&jdec, out_func, 0);
+    printf("decomp result %d in %lu ms\r\n", res, HAL_GetTick() - t0);
+
+    if (res != JDR_OK) {
+    	printf("jd_decomp failed: %d\r\n", res);
+    	return -2; // ERROR: something has gone wrong decoding!
+    }
+
+    return 0; // image is finished -> in gray[]
+}
+
+void atkinson_dithering(const uint8_t *pixels, uint8_t *bitmap, uint32_t width, uint32_t len_gray) {
+	const uint32_t N = 2 * width;
+	int16_t err[N];
+	const uint32_t offsets[6] = {1, 2, width-1, width, width + 1, 2*width};
+
+	memset(err, 0, N * sizeof(err[0]));
+	memset(bitmap, 0, len_gray / 8);
+
+	printf("Starting to dither!\r\n");
+	uint32_t t0 = HAL_GetTick();
+
+	for (uint32_t i = 0; i < len_gray; i++) {
+		int pix = pixels[i] + err[i % N];
+		err[i % N] = 0; // rbq -> reuse the spot once it's been processed
+
+		int white = pix > 127;
+		int cur_err = (pix - (white ? 255 : 0)) / 8; // 1/8 error
+
+		for (int j = 0; j < 6; j++) {
+			err[(i + offsets[j]) % N] += cur_err;
+		}
+
+		if (!white) {
+			bitmap[i / 8] |= 0x80 >> (i % 8);
+		}
+	}
+	printf("Finished dithering in %lu ms\r\n", HAL_GetTick() - t0);
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -150,6 +285,9 @@ int main(void)
   MX_DMA_Init();
   MX_SPI1_Init();
   MX_I2C1_Init();
+  MX_LPUART1_UART_Init();
+  MX_USART2_UART_Init();
+ 
   /* USER CODE BEGIN 2 */
   /* set cs high to clear */
   HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET);
@@ -182,6 +320,17 @@ int main(void)
   sensor_table(OV2640_320x240_JPEG);
 
   HAL_Delay(1000);
+  init_printer();
+
+  // int res = convert_to_grayscale(carys_JPG, carys_JPG_len);
+
+  // if (!res) {
+  //    printf("Converting to grayscale failed!");
+  //    return 1;
+  // }
+  // atkinson_dithering(gray, bitmap, IMG_WIDTH_PX, IMG_WIDTH_PX * IMG_HEIGHT_PX);
+
+  // print_image(bitmap, sizeof(bitmap));
 
   /* USER CODE END 2 */
 
@@ -309,6 +458,54 @@ static void MX_I2C1_Init(void)
 }
 
 /**
+  * @brief LPUART1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_LPUART1_UART_Init(void)
+{
+
+  /* USER CODE BEGIN LPUART1_Init 0 */
+
+  /* USER CODE END LPUART1_Init 0 */
+
+  /* USER CODE BEGIN LPUART1_Init 1 */
+
+  /* USER CODE END LPUART1_Init 1 */
+  hlpuart1.Instance = LPUART1;
+  hlpuart1.Init.BaudRate = 115200;
+  hlpuart1.Init.WordLength = UART_WORDLENGTH_8B;
+  hlpuart1.Init.StopBits = UART_STOPBITS_1;
+  hlpuart1.Init.Parity = UART_PARITY_NONE;
+  hlpuart1.Init.Mode = UART_MODE_TX_RX;
+  hlpuart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  hlpuart1.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+  hlpuart1.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+  hlpuart1.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
+  hlpuart1.FifoMode = UART_FIFOMODE_DISABLE;
+  if (HAL_UART_Init(&hlpuart1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetTxFifoThreshold(&hlpuart1, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetRxFifoThreshold(&hlpuart1, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_DisableFifoMode(&hlpuart1) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN LPUART1_Init 2 */
+
+  /* USER CODE END LPUART1_Init 2 */
+
+}
+
+/**
   * @brief SPI1 Initialization Function
   * @param None
   * @retval None
@@ -365,6 +562,53 @@ static void MX_DMA_Init(void)
   /* DMA1_Channel2_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA1_Channel2_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(DMA1_Channel2_IRQn);
+}
+
+  /**
+  * @brief USART2 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_USART2_UART_Init(void)
+{
+
+  /* USER CODE BEGIN USART2_Init 0 */
+
+  /* USER CODE END USART2_Init 0 */
+
+  /* USER CODE BEGIN USART2_Init 1 */
+
+  /* USER CODE END USART2_Init 1 */
+  huart2.Instance = USART2;
+  huart2.Init.BaudRate = 115200;
+  huart2.Init.WordLength = UART_WORDLENGTH_8B;
+  huart2.Init.StopBits = UART_STOPBITS_1;
+  huart2.Init.Parity = UART_PARITY_NONE;
+  huart2.Init.Mode = UART_MODE_TX_RX;
+  huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  huart2.Init.OverSampling = UART_OVERSAMPLING_16;
+  huart2.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
+  huart2.Init.ClockPrescaler = UART_PRESCALER_DIV1;
+  huart2.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
+  if (HAL_UART_Init(&huart2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetTxFifoThreshold(&huart2, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_SetRxFifoThreshold(&huart2, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  if (HAL_UARTEx_DisableFifoMode(&huart2) != HAL_OK)
+  {
+    Error_Handler();
+  }
+  /* USER CODE BEGIN USART2_Init 2 */
+
+  /* USER CODE END USART2_Init 2 */
 
 }
 
@@ -531,14 +775,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Alternate = GPIO_AF2_TIM4;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : PG7 PG8 */
-  GPIO_InitStruct.Pin = GPIO_PIN_7|GPIO_PIN_8;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
-  GPIO_InitStruct.Alternate = GPIO_AF8_LPUART1;
-  HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
-
   /*Configure GPIO pin : PC6 */
   GPIO_InitStruct.Pin = GPIO_PIN_6;
   GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
@@ -593,14 +829,6 @@ static void MX_GPIO_Init(void)
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
   GPIO_InitStruct.Alternate = GPIO_AF12_SDMMC1;
-  HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
-
-  /*Configure GPIO pins : PD3 PD4 PD5 PD6 */
-  GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
-  GPIO_InitStruct.Pull = GPIO_NOPULL;
-  GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
-  GPIO_InitStruct.Alternate = GPIO_AF7_USART2;
   HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
 
   /*Configure GPIO pins : PB3 PB4 PB5 */
