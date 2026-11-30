@@ -417,7 +417,7 @@ void cam_write(uint8_t reg, uint8_t val){
  8000570:	46bd      	mov	sp, r7
  8000572:	bd80      	pop	{r7, pc}
  8000574:	48000c00 	.word	0x48000c00
- 8000578:	2004007c 	.word	0x2004007c
+ 8000578:	200401a4 	.word	0x200401a4
 
 0800057c <cam_read>:
 
@@ -461,7 +461,7 @@ uint8_t cam_read(uint8_t reg){
  80005c0:	46bd      	mov	sp, r7
  80005c2:	bd80      	pop	{r7, pc}
  80005c4:	48000c00 	.word	0x48000c00
- 80005c8:	2004007c 	.word	0x2004007c
+ 80005c8:	200401a4 	.word	0x200401a4
 
 080005cc <HAL_SPI_RxCpltCallback>:
 
@@ -600,7 +600,7 @@ void init_printer() {
  800069a:	46bd      	mov	sp, r7
  800069c:	bd80      	pop	{r7, pc}
  800069e:	bf00      	nop
- 80006a0:	20040234 	.word	0x20040234
+ 80006a0:	20040110 	.word	0x20040110
 
 080006a4 <main>:
 /**
@@ -634,16 +634,15 @@ int main(void)
   MX_GPIO_Init();
  80006b2:	f000 fa57 	bl	8000b64 <MX_GPIO_Init>
   MX_DMA_Init();
- 80006b6:	f000 f9d7 	bl	8000a68 <MX_DMA_Init>
+ 80006b6:	f000 fa23 	bl	8000b00 <MX_DMA_Init>
   MX_SPI1_Init();
- 80006ba:	f000 f997 	bl	80009ec <MX_SPI1_Init>
+ 80006ba:	f000 f9e3 	bl	8000a84 <MX_SPI1_Init>
   MX_I2C1_Init();
  80006be:	f000 f909 	bl	80008d4 <MX_I2C1_Init>
   MX_LPUART1_UART_Init();
  80006c2:	f000 f947 	bl	8000954 <MX_LPUART1_UART_Init>
   MX_USART2_UART_Init();
- 80006c6:	f000 fa01 	bl	8000acc <MX_USART2_UART_Init>
- 
+ 80006c6:	f000 f991 	bl	80009ec <MX_USART2_UART_Init>
   /* USER CODE BEGIN 2 */
   /* set cs high to clear */
   HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET);
@@ -840,7 +839,7 @@ int main(void)
  8000834:	08006948 	.word	0x08006948
  8000838:	20049f0c 	.word	0x20049f0c
  800083c:	20049f08 	.word	0x20049f08
- 8000840:	2004007c 	.word	0x2004007c
+ 8000840:	200401a4 	.word	0x200401a4
  8000844:	200402c8 	.word	0x200402c8
 
 08000848 <SystemClock_Config>:
@@ -1155,271 +1154,272 @@ static void MX_LPUART1_UART_Init(void)
 }
  80009e0:	bf00      	nop
  80009e2:	bd80      	pop	{r7, pc}
- 80009e4:	200401a0 	.word	0x200401a0
+ 80009e4:	2004007c 	.word	0x2004007c
  80009e8:	40008000 	.word	0x40008000
 
-080009ec <MX_SPI1_Init>:
-  * @brief SPI1 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_SPI1_Init(void)
-{
- 80009ec:	b580      	push	{r7, lr}
- 80009ee:	af00      	add	r7, sp, #0
-
-  /* USER CODE BEGIN SPI1_Init 1 */
-
-  /* USER CODE END SPI1_Init 1 */
-  /* SPI1 parameter configuration*/
-  hspi1.Instance = SPI1;
- 80009f0:	4b1b      	ldr	r3, [pc, #108]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 80009f2:	4a1c      	ldr	r2, [pc, #112]	@ (8000a64 <MX_SPI1_Init+0x78>)
- 80009f4:	601a      	str	r2, [r3, #0]
-  hspi1.Init.Mode = SPI_MODE_MASTER;
- 80009f6:	4b1a      	ldr	r3, [pc, #104]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 80009f8:	f44f 7282 	mov.w	r2, #260	@ 0x104
- 80009fc:	605a      	str	r2, [r3, #4]
-  hspi1.Init.Direction = SPI_DIRECTION_2LINES;
- 80009fe:	4b18      	ldr	r3, [pc, #96]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a00:	2200      	movs	r2, #0
- 8000a02:	609a      	str	r2, [r3, #8]
-  hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
- 8000a04:	4b16      	ldr	r3, [pc, #88]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a06:	f44f 62e0 	mov.w	r2, #1792	@ 0x700
- 8000a0a:	60da      	str	r2, [r3, #12]
-  hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
- 8000a0c:	4b14      	ldr	r3, [pc, #80]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a0e:	2200      	movs	r2, #0
- 8000a10:	611a      	str	r2, [r3, #16]
-  hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
- 8000a12:	4b13      	ldr	r3, [pc, #76]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a14:	2200      	movs	r2, #0
- 8000a16:	615a      	str	r2, [r3, #20]
-  hspi1.Init.NSS = SPI_NSS_SOFT;
- 8000a18:	4b11      	ldr	r3, [pc, #68]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a1a:	f44f 7200 	mov.w	r2, #512	@ 0x200
- 8000a1e:	619a      	str	r2, [r3, #24]
-  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
- 8000a20:	4b0f      	ldr	r3, [pc, #60]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a22:	2218      	movs	r2, #24
- 8000a24:	61da      	str	r2, [r3, #28]
-  hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
- 8000a26:	4b0e      	ldr	r3, [pc, #56]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a28:	2200      	movs	r2, #0
- 8000a2a:	621a      	str	r2, [r3, #32]
-  hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
- 8000a2c:	4b0c      	ldr	r3, [pc, #48]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a2e:	2200      	movs	r2, #0
- 8000a30:	625a      	str	r2, [r3, #36]	@ 0x24
-  hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
- 8000a32:	4b0b      	ldr	r3, [pc, #44]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a34:	2200      	movs	r2, #0
- 8000a36:	629a      	str	r2, [r3, #40]	@ 0x28
-  hspi1.Init.CRCPolynomial = 7;
- 8000a38:	4b09      	ldr	r3, [pc, #36]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a3a:	2207      	movs	r2, #7
- 8000a3c:	62da      	str	r2, [r3, #44]	@ 0x2c
-  hspi1.Init.CRCLength = SPI_CRC_LENGTH_DATASIZE;
- 8000a3e:	4b08      	ldr	r3, [pc, #32]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a40:	2200      	movs	r2, #0
- 8000a42:	631a      	str	r2, [r3, #48]	@ 0x30
-  hspi1.Init.NSSPMode = SPI_NSS_PULSE_ENABLE;
- 8000a44:	4b06      	ldr	r3, [pc, #24]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a46:	2208      	movs	r2, #8
- 8000a48:	635a      	str	r2, [r3, #52]	@ 0x34
-  if (HAL_SPI_Init(&hspi1) != HAL_OK)
- 8000a4a:	4805      	ldr	r0, [pc, #20]	@ (8000a60 <MX_SPI1_Init+0x74>)
- 8000a4c:	f003 fcb8 	bl	80043c0 <HAL_SPI_Init>
- 8000a50:	4603      	mov	r3, r0
- 8000a52:	2b00      	cmp	r3, #0
- 8000a54:	d001      	beq.n	8000a5a <MX_SPI1_Init+0x6e>
-  {
-    Error_Handler();
- 8000a56:	f000 fac1 	bl	8000fdc <Error_Handler>
-  }
-  /* USER CODE BEGIN SPI1_Init 2 */
-
-  /* USER CODE END SPI1_Init 2 */
-
-}
- 8000a5a:	bf00      	nop
- 8000a5c:	bd80      	pop	{r7, pc}
- 8000a5e:	bf00      	nop
- 8000a60:	2004007c 	.word	0x2004007c
- 8000a64:	40013000 	.word	0x40013000
-
-08000a68 <MX_DMA_Init>:
-
-/**
-  * Enable DMA controller clock
-  */
-static void MX_DMA_Init(void)
-{
- 8000a68:	b580      	push	{r7, lr}
- 8000a6a:	b082      	sub	sp, #8
- 8000a6c:	af00      	add	r7, sp, #0
-
-  /* DMA controller clock enable */
-  __HAL_RCC_DMAMUX1_CLK_ENABLE();
- 8000a6e:	4b16      	ldr	r3, [pc, #88]	@ (8000ac8 <MX_DMA_Init+0x60>)
- 8000a70:	6c9b      	ldr	r3, [r3, #72]	@ 0x48
- 8000a72:	4a15      	ldr	r2, [pc, #84]	@ (8000ac8 <MX_DMA_Init+0x60>)
- 8000a74:	f043 0304 	orr.w	r3, r3, #4
- 8000a78:	6493      	str	r3, [r2, #72]	@ 0x48
- 8000a7a:	4b13      	ldr	r3, [pc, #76]	@ (8000ac8 <MX_DMA_Init+0x60>)
- 8000a7c:	6c9b      	ldr	r3, [r3, #72]	@ 0x48
- 8000a7e:	f003 0304 	and.w	r3, r3, #4
- 8000a82:	607b      	str	r3, [r7, #4]
- 8000a84:	687b      	ldr	r3, [r7, #4]
-  __HAL_RCC_DMA1_CLK_ENABLE();
- 8000a86:	4b10      	ldr	r3, [pc, #64]	@ (8000ac8 <MX_DMA_Init+0x60>)
- 8000a88:	6c9b      	ldr	r3, [r3, #72]	@ 0x48
- 8000a8a:	4a0f      	ldr	r2, [pc, #60]	@ (8000ac8 <MX_DMA_Init+0x60>)
- 8000a8c:	f043 0301 	orr.w	r3, r3, #1
- 8000a90:	6493      	str	r3, [r2, #72]	@ 0x48
- 8000a92:	4b0d      	ldr	r3, [pc, #52]	@ (8000ac8 <MX_DMA_Init+0x60>)
- 8000a94:	6c9b      	ldr	r3, [r3, #72]	@ 0x48
- 8000a96:	f003 0301 	and.w	r3, r3, #1
- 8000a9a:	603b      	str	r3, [r7, #0]
- 8000a9c:	683b      	ldr	r3, [r7, #0]
-
-  /* DMA interrupt init */
-  /* DMA1_Channel1_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Channel1_IRQn, 0, 0);
- 8000a9e:	2200      	movs	r2, #0
- 8000aa0:	2100      	movs	r1, #0
- 8000aa2:	200b      	movs	r0, #11
- 8000aa4:	f000 fe73 	bl	800178e <HAL_NVIC_SetPriority>
-  HAL_NVIC_EnableIRQ(DMA1_Channel1_IRQn);
- 8000aa8:	200b      	movs	r0, #11
- 8000aaa:	f000 fe8c 	bl	80017c6 <HAL_NVIC_EnableIRQ>
-  /* DMA1_Channel2_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA1_Channel2_IRQn, 0, 0);
- 8000aae:	2200      	movs	r2, #0
- 8000ab0:	2100      	movs	r1, #0
- 8000ab2:	200c      	movs	r0, #12
- 8000ab4:	f000 fe6b 	bl	800178e <HAL_NVIC_SetPriority>
-  HAL_NVIC_EnableIRQ(DMA1_Channel2_IRQn);
- 8000ab8:	200c      	movs	r0, #12
- 8000aba:	f000 fe84 	bl	80017c6 <HAL_NVIC_EnableIRQ>
-}
- 8000abe:	bf00      	nop
- 8000ac0:	3708      	adds	r7, #8
- 8000ac2:	46bd      	mov	sp, r7
- 8000ac4:	bd80      	pop	{r7, pc}
- 8000ac6:	bf00      	nop
- 8000ac8:	40021000 	.word	0x40021000
-
-08000acc <MX_USART2_UART_Init>:
+080009ec <MX_USART2_UART_Init>:
   * @brief USART2 Initialization Function
   * @param None
   * @retval None
   */
 static void MX_USART2_UART_Init(void)
 {
- 8000acc:	b580      	push	{r7, lr}
- 8000ace:	af00      	add	r7, sp, #0
+ 80009ec:	b580      	push	{r7, lr}
+ 80009ee:	af00      	add	r7, sp, #0
   /* USER CODE END USART2_Init 0 */
 
   /* USER CODE BEGIN USART2_Init 1 */
 
   /* USER CODE END USART2_Init 1 */
   huart2.Instance = USART2;
- 8000ad0:	4b22      	ldr	r3, [pc, #136]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000ad2:	4a23      	ldr	r2, [pc, #140]	@ (8000b60 <MX_USART2_UART_Init+0x94>)
- 8000ad4:	601a      	str	r2, [r3, #0]
+ 80009f0:	4b22      	ldr	r3, [pc, #136]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 80009f2:	4a23      	ldr	r2, [pc, #140]	@ (8000a80 <MX_USART2_UART_Init+0x94>)
+ 80009f4:	601a      	str	r2, [r3, #0]
   huart2.Init.BaudRate = 115200;
- 8000ad6:	4b21      	ldr	r3, [pc, #132]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000ad8:	f44f 32e1 	mov.w	r2, #115200	@ 0x1c200
- 8000adc:	605a      	str	r2, [r3, #4]
+ 80009f6:	4b21      	ldr	r3, [pc, #132]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 80009f8:	f44f 32e1 	mov.w	r2, #115200	@ 0x1c200
+ 80009fc:	605a      	str	r2, [r3, #4]
   huart2.Init.WordLength = UART_WORDLENGTH_8B;
- 8000ade:	4b1f      	ldr	r3, [pc, #124]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000ae0:	2200      	movs	r2, #0
- 8000ae2:	609a      	str	r2, [r3, #8]
+ 80009fe:	4b1f      	ldr	r3, [pc, #124]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a00:	2200      	movs	r2, #0
+ 8000a02:	609a      	str	r2, [r3, #8]
   huart2.Init.StopBits = UART_STOPBITS_1;
- 8000ae4:	4b1d      	ldr	r3, [pc, #116]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000ae6:	2200      	movs	r2, #0
- 8000ae8:	60da      	str	r2, [r3, #12]
+ 8000a04:	4b1d      	ldr	r3, [pc, #116]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a06:	2200      	movs	r2, #0
+ 8000a08:	60da      	str	r2, [r3, #12]
   huart2.Init.Parity = UART_PARITY_NONE;
- 8000aea:	4b1c      	ldr	r3, [pc, #112]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000aec:	2200      	movs	r2, #0
- 8000aee:	611a      	str	r2, [r3, #16]
+ 8000a0a:	4b1c      	ldr	r3, [pc, #112]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a0c:	2200      	movs	r2, #0
+ 8000a0e:	611a      	str	r2, [r3, #16]
   huart2.Init.Mode = UART_MODE_TX_RX;
- 8000af0:	4b1a      	ldr	r3, [pc, #104]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000af2:	220c      	movs	r2, #12
- 8000af4:	615a      	str	r2, [r3, #20]
+ 8000a10:	4b1a      	ldr	r3, [pc, #104]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a12:	220c      	movs	r2, #12
+ 8000a14:	615a      	str	r2, [r3, #20]
   huart2.Init.HwFlowCtl = UART_HWCONTROL_NONE;
- 8000af6:	4b19      	ldr	r3, [pc, #100]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000af8:	2200      	movs	r2, #0
- 8000afa:	619a      	str	r2, [r3, #24]
+ 8000a16:	4b19      	ldr	r3, [pc, #100]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a18:	2200      	movs	r2, #0
+ 8000a1a:	619a      	str	r2, [r3, #24]
   huart2.Init.OverSampling = UART_OVERSAMPLING_16;
- 8000afc:	4b17      	ldr	r3, [pc, #92]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000afe:	2200      	movs	r2, #0
- 8000b00:	61da      	str	r2, [r3, #28]
+ 8000a1c:	4b17      	ldr	r3, [pc, #92]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a1e:	2200      	movs	r2, #0
+ 8000a20:	61da      	str	r2, [r3, #28]
   huart2.Init.OneBitSampling = UART_ONE_BIT_SAMPLE_DISABLE;
- 8000b02:	4b16      	ldr	r3, [pc, #88]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000b04:	2200      	movs	r2, #0
- 8000b06:	621a      	str	r2, [r3, #32]
+ 8000a22:	4b16      	ldr	r3, [pc, #88]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a24:	2200      	movs	r2, #0
+ 8000a26:	621a      	str	r2, [r3, #32]
   huart2.Init.ClockPrescaler = UART_PRESCALER_DIV1;
- 8000b08:	4b14      	ldr	r3, [pc, #80]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000b0a:	2200      	movs	r2, #0
- 8000b0c:	625a      	str	r2, [r3, #36]	@ 0x24
+ 8000a28:	4b14      	ldr	r3, [pc, #80]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a2a:	2200      	movs	r2, #0
+ 8000a2c:	625a      	str	r2, [r3, #36]	@ 0x24
   huart2.AdvancedInit.AdvFeatureInit = UART_ADVFEATURE_NO_INIT;
- 8000b0e:	4b13      	ldr	r3, [pc, #76]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000b10:	2200      	movs	r2, #0
- 8000b12:	629a      	str	r2, [r3, #40]	@ 0x28
+ 8000a2e:	4b13      	ldr	r3, [pc, #76]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a30:	2200      	movs	r2, #0
+ 8000a32:	629a      	str	r2, [r3, #40]	@ 0x28
   if (HAL_UART_Init(&huart2) != HAL_OK)
- 8000b14:	4811      	ldr	r0, [pc, #68]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000b16:	f004 ff03 	bl	8005920 <HAL_UART_Init>
- 8000b1a:	4603      	mov	r3, r0
- 8000b1c:	2b00      	cmp	r3, #0
- 8000b1e:	d001      	beq.n	8000b24 <MX_USART2_UART_Init+0x58>
+ 8000a34:	4811      	ldr	r0, [pc, #68]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a36:	f004 ff73 	bl	8005920 <HAL_UART_Init>
+ 8000a3a:	4603      	mov	r3, r0
+ 8000a3c:	2b00      	cmp	r3, #0
+ 8000a3e:	d001      	beq.n	8000a44 <MX_USART2_UART_Init+0x58>
   {
     Error_Handler();
- 8000b20:	f000 fa5c 	bl	8000fdc <Error_Handler>
+ 8000a40:	f000 facc 	bl	8000fdc <Error_Handler>
   }
   if (HAL_UARTEx_SetTxFifoThreshold(&huart2, UART_TXFIFO_THRESHOLD_1_8) != HAL_OK)
- 8000b24:	2100      	movs	r1, #0
- 8000b26:	480d      	ldr	r0, [pc, #52]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000b28:	f005 fd38 	bl	800659c <HAL_UARTEx_SetTxFifoThreshold>
- 8000b2c:	4603      	mov	r3, r0
- 8000b2e:	2b00      	cmp	r3, #0
- 8000b30:	d001      	beq.n	8000b36 <MX_USART2_UART_Init+0x6a>
+ 8000a44:	2100      	movs	r1, #0
+ 8000a46:	480d      	ldr	r0, [pc, #52]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a48:	f005 fda8 	bl	800659c <HAL_UARTEx_SetTxFifoThreshold>
+ 8000a4c:	4603      	mov	r3, r0
+ 8000a4e:	2b00      	cmp	r3, #0
+ 8000a50:	d001      	beq.n	8000a56 <MX_USART2_UART_Init+0x6a>
   {
     Error_Handler();
- 8000b32:	f000 fa53 	bl	8000fdc <Error_Handler>
+ 8000a52:	f000 fac3 	bl	8000fdc <Error_Handler>
   }
   if (HAL_UARTEx_SetRxFifoThreshold(&huart2, UART_RXFIFO_THRESHOLD_1_8) != HAL_OK)
- 8000b36:	2100      	movs	r1, #0
- 8000b38:	4808      	ldr	r0, [pc, #32]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000b3a:	f005 fd6d 	bl	8006618 <HAL_UARTEx_SetRxFifoThreshold>
- 8000b3e:	4603      	mov	r3, r0
- 8000b40:	2b00      	cmp	r3, #0
- 8000b42:	d001      	beq.n	8000b48 <MX_USART2_UART_Init+0x7c>
+ 8000a56:	2100      	movs	r1, #0
+ 8000a58:	4808      	ldr	r0, [pc, #32]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a5a:	f005 fddd 	bl	8006618 <HAL_UARTEx_SetRxFifoThreshold>
+ 8000a5e:	4603      	mov	r3, r0
+ 8000a60:	2b00      	cmp	r3, #0
+ 8000a62:	d001      	beq.n	8000a68 <MX_USART2_UART_Init+0x7c>
   {
     Error_Handler();
- 8000b44:	f000 fa4a 	bl	8000fdc <Error_Handler>
+ 8000a64:	f000 faba 	bl	8000fdc <Error_Handler>
   }
   if (HAL_UARTEx_DisableFifoMode(&huart2) != HAL_OK)
- 8000b48:	4804      	ldr	r0, [pc, #16]	@ (8000b5c <MX_USART2_UART_Init+0x90>)
- 8000b4a:	f005 fcee 	bl	800652a <HAL_UARTEx_DisableFifoMode>
- 8000b4e:	4603      	mov	r3, r0
- 8000b50:	2b00      	cmp	r3, #0
- 8000b52:	d001      	beq.n	8000b58 <MX_USART2_UART_Init+0x8c>
+ 8000a68:	4804      	ldr	r0, [pc, #16]	@ (8000a7c <MX_USART2_UART_Init+0x90>)
+ 8000a6a:	f005 fd5e 	bl	800652a <HAL_UARTEx_DisableFifoMode>
+ 8000a6e:	4603      	mov	r3, r0
+ 8000a70:	2b00      	cmp	r3, #0
+ 8000a72:	d001      	beq.n	8000a78 <MX_USART2_UART_Init+0x8c>
   {
     Error_Handler();
- 8000b54:	f000 fa42 	bl	8000fdc <Error_Handler>
+ 8000a74:	f000 fab2 	bl	8000fdc <Error_Handler>
   }
   /* USER CODE BEGIN USART2_Init 2 */
 
   /* USER CODE END USART2_Init 2 */
 
 }
- 8000b58:	bf00      	nop
- 8000b5a:	bd80      	pop	{r7, pc}
- 8000b5c:	20040234 	.word	0x20040234
- 8000b60:	40004400 	.word	0x40004400
+ 8000a78:	bf00      	nop
+ 8000a7a:	bd80      	pop	{r7, pc}
+ 8000a7c:	20040110 	.word	0x20040110
+ 8000a80:	40004400 	.word	0x40004400
+
+08000a84 <MX_SPI1_Init>:
+  * @brief SPI1 Initialization Function
+  * @param None
+  * @retval None
+  */
+static void MX_SPI1_Init(void)
+{
+ 8000a84:	b580      	push	{r7, lr}
+ 8000a86:	af00      	add	r7, sp, #0
+
+  /* USER CODE BEGIN SPI1_Init 1 */
+
+  /* USER CODE END SPI1_Init 1 */
+  /* SPI1 parameter configuration*/
+  hspi1.Instance = SPI1;
+ 8000a88:	4b1b      	ldr	r3, [pc, #108]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000a8a:	4a1c      	ldr	r2, [pc, #112]	@ (8000afc <MX_SPI1_Init+0x78>)
+ 8000a8c:	601a      	str	r2, [r3, #0]
+  hspi1.Init.Mode = SPI_MODE_MASTER;
+ 8000a8e:	4b1a      	ldr	r3, [pc, #104]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000a90:	f44f 7282 	mov.w	r2, #260	@ 0x104
+ 8000a94:	605a      	str	r2, [r3, #4]
+  hspi1.Init.Direction = SPI_DIRECTION_2LINES;
+ 8000a96:	4b18      	ldr	r3, [pc, #96]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000a98:	2200      	movs	r2, #0
+ 8000a9a:	609a      	str	r2, [r3, #8]
+  hspi1.Init.DataSize = SPI_DATASIZE_8BIT;
+ 8000a9c:	4b16      	ldr	r3, [pc, #88]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000a9e:	f44f 62e0 	mov.w	r2, #1792	@ 0x700
+ 8000aa2:	60da      	str	r2, [r3, #12]
+  hspi1.Init.CLKPolarity = SPI_POLARITY_LOW;
+ 8000aa4:	4b14      	ldr	r3, [pc, #80]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000aa6:	2200      	movs	r2, #0
+ 8000aa8:	611a      	str	r2, [r3, #16]
+  hspi1.Init.CLKPhase = SPI_PHASE_1EDGE;
+ 8000aaa:	4b13      	ldr	r3, [pc, #76]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000aac:	2200      	movs	r2, #0
+ 8000aae:	615a      	str	r2, [r3, #20]
+  hspi1.Init.NSS = SPI_NSS_SOFT;
+ 8000ab0:	4b11      	ldr	r3, [pc, #68]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000ab2:	f44f 7200 	mov.w	r2, #512	@ 0x200
+ 8000ab6:	619a      	str	r2, [r3, #24]
+  hspi1.Init.BaudRatePrescaler = SPI_BAUDRATEPRESCALER_16;
+ 8000ab8:	4b0f      	ldr	r3, [pc, #60]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000aba:	2218      	movs	r2, #24
+ 8000abc:	61da      	str	r2, [r3, #28]
+  hspi1.Init.FirstBit = SPI_FIRSTBIT_MSB;
+ 8000abe:	4b0e      	ldr	r3, [pc, #56]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000ac0:	2200      	movs	r2, #0
+ 8000ac2:	621a      	str	r2, [r3, #32]
+  hspi1.Init.TIMode = SPI_TIMODE_DISABLE;
+ 8000ac4:	4b0c      	ldr	r3, [pc, #48]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000ac6:	2200      	movs	r2, #0
+ 8000ac8:	625a      	str	r2, [r3, #36]	@ 0x24
+  hspi1.Init.CRCCalculation = SPI_CRCCALCULATION_DISABLE;
+ 8000aca:	4b0b      	ldr	r3, [pc, #44]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000acc:	2200      	movs	r2, #0
+ 8000ace:	629a      	str	r2, [r3, #40]	@ 0x28
+  hspi1.Init.CRCPolynomial = 7;
+ 8000ad0:	4b09      	ldr	r3, [pc, #36]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000ad2:	2207      	movs	r2, #7
+ 8000ad4:	62da      	str	r2, [r3, #44]	@ 0x2c
+  hspi1.Init.CRCLength = SPI_CRC_LENGTH_DATASIZE;
+ 8000ad6:	4b08      	ldr	r3, [pc, #32]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000ad8:	2200      	movs	r2, #0
+ 8000ada:	631a      	str	r2, [r3, #48]	@ 0x30
+  hspi1.Init.NSSPMode = SPI_NSS_PULSE_ENABLE;
+ 8000adc:	4b06      	ldr	r3, [pc, #24]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000ade:	2208      	movs	r2, #8
+ 8000ae0:	635a      	str	r2, [r3, #52]	@ 0x34
+  if (HAL_SPI_Init(&hspi1) != HAL_OK)
+ 8000ae2:	4805      	ldr	r0, [pc, #20]	@ (8000af8 <MX_SPI1_Init+0x74>)
+ 8000ae4:	f003 fc6c 	bl	80043c0 <HAL_SPI_Init>
+ 8000ae8:	4603      	mov	r3, r0
+ 8000aea:	2b00      	cmp	r3, #0
+ 8000aec:	d001      	beq.n	8000af2 <MX_SPI1_Init+0x6e>
+  {
+    Error_Handler();
+ 8000aee:	f000 fa75 	bl	8000fdc <Error_Handler>
+  }
+  /* USER CODE BEGIN SPI1_Init 2 */
+
+  /* USER CODE END SPI1_Init 2 */
+
+}
+ 8000af2:	bf00      	nop
+ 8000af4:	bd80      	pop	{r7, pc}
+ 8000af6:	bf00      	nop
+ 8000af8:	200401a4 	.word	0x200401a4
+ 8000afc:	40013000 	.word	0x40013000
+
+08000b00 <MX_DMA_Init>:
+
+/**
+  * Enable DMA controller clock
+  */
+static void MX_DMA_Init(void)
+{
+ 8000b00:	b580      	push	{r7, lr}
+ 8000b02:	b082      	sub	sp, #8
+ 8000b04:	af00      	add	r7, sp, #0
+
+  /* DMA controller clock enable */
+  __HAL_RCC_DMAMUX1_CLK_ENABLE();
+ 8000b06:	4b16      	ldr	r3, [pc, #88]	@ (8000b60 <MX_DMA_Init+0x60>)
+ 8000b08:	6c9b      	ldr	r3, [r3, #72]	@ 0x48
+ 8000b0a:	4a15      	ldr	r2, [pc, #84]	@ (8000b60 <MX_DMA_Init+0x60>)
+ 8000b0c:	f043 0304 	orr.w	r3, r3, #4
+ 8000b10:	6493      	str	r3, [r2, #72]	@ 0x48
+ 8000b12:	4b13      	ldr	r3, [pc, #76]	@ (8000b60 <MX_DMA_Init+0x60>)
+ 8000b14:	6c9b      	ldr	r3, [r3, #72]	@ 0x48
+ 8000b16:	f003 0304 	and.w	r3, r3, #4
+ 8000b1a:	607b      	str	r3, [r7, #4]
+ 8000b1c:	687b      	ldr	r3, [r7, #4]
+  __HAL_RCC_DMA1_CLK_ENABLE();
+ 8000b1e:	4b10      	ldr	r3, [pc, #64]	@ (8000b60 <MX_DMA_Init+0x60>)
+ 8000b20:	6c9b      	ldr	r3, [r3, #72]	@ 0x48
+ 8000b22:	4a0f      	ldr	r2, [pc, #60]	@ (8000b60 <MX_DMA_Init+0x60>)
+ 8000b24:	f043 0301 	orr.w	r3, r3, #1
+ 8000b28:	6493      	str	r3, [r2, #72]	@ 0x48
+ 8000b2a:	4b0d      	ldr	r3, [pc, #52]	@ (8000b60 <MX_DMA_Init+0x60>)
+ 8000b2c:	6c9b      	ldr	r3, [r3, #72]	@ 0x48
+ 8000b2e:	f003 0301 	and.w	r3, r3, #1
+ 8000b32:	603b      	str	r3, [r7, #0]
+ 8000b34:	683b      	ldr	r3, [r7, #0]
+
+  /* DMA interrupt init */
+  /* DMA1_Channel1_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA1_Channel1_IRQn, 0, 0);
+ 8000b36:	2200      	movs	r2, #0
+ 8000b38:	2100      	movs	r1, #0
+ 8000b3a:	200b      	movs	r0, #11
+ 8000b3c:	f000 fe27 	bl	800178e <HAL_NVIC_SetPriority>
+  HAL_NVIC_EnableIRQ(DMA1_Channel1_IRQn);
+ 8000b40:	200b      	movs	r0, #11
+ 8000b42:	f000 fe40 	bl	80017c6 <HAL_NVIC_EnableIRQ>
+  /* DMA1_Channel2_IRQn interrupt configuration */
+  HAL_NVIC_SetPriority(DMA1_Channel2_IRQn, 0, 0);
+ 8000b46:	2200      	movs	r2, #0
+ 8000b48:	2100      	movs	r1, #0
+ 8000b4a:	200c      	movs	r0, #12
+ 8000b4c:	f000 fe1f 	bl	800178e <HAL_NVIC_SetPriority>
+  HAL_NVIC_EnableIRQ(DMA1_Channel2_IRQn);
+ 8000b50:	200c      	movs	r0, #12
+ 8000b52:	f000 fe38 	bl	80017c6 <HAL_NVIC_EnableIRQ>
+
+}
+ 8000b56:	bf00      	nop
+ 8000b58:	3708      	adds	r7, #8
+ 8000b5a:	46bd      	mov	sp, r7
+ 8000b5c:	bd80      	pop	{r7, pc}
+ 8000b5e:	bf00      	nop
+ 8000b60:	40021000 	.word	0x40021000
 
 08000b64 <MX_GPIO_Init>:
   * @brief GPIO Initialization Function
@@ -2326,410 +2326,410 @@ void HAL_I2C_MspInit(I2C_HandleTypeDef* hi2c)
  80010e4:	40021000 	.word	0x40021000
  80010e8:	48000400 	.word	0x48000400
 
-080010ec <HAL_SPI_MspInit>:
-  * This function configures the hardware resources used in this example
-  * @param hspi: SPI handle pointer
-  * @retval None
-  */
-void HAL_SPI_MspInit(SPI_HandleTypeDef* hspi)
-{
- 80010ec:	b580      	push	{r7, lr}
- 80010ee:	b08a      	sub	sp, #40	@ 0x28
- 80010f0:	af00      	add	r7, sp, #0
- 80010f2:	6078      	str	r0, [r7, #4]
-  GPIO_InitTypeDef GPIO_InitStruct = {0};
- 80010f4:	f107 0314 	add.w	r3, r7, #20
- 80010f8:	2200      	movs	r2, #0
- 80010fa:	601a      	str	r2, [r3, #0]
- 80010fc:	605a      	str	r2, [r3, #4]
- 80010fe:	609a      	str	r2, [r3, #8]
- 8001100:	60da      	str	r2, [r3, #12]
- 8001102:	611a      	str	r2, [r3, #16]
-  if(hspi->Instance==SPI1)
- 8001104:	687b      	ldr	r3, [r7, #4]
- 8001106:	681b      	ldr	r3, [r3, #0]
- 8001108:	4a45      	ldr	r2, [pc, #276]	@ (8001220 <HAL_SPI_MspInit+0x134>)
- 800110a:	4293      	cmp	r3, r2
- 800110c:	f040 8083 	bne.w	8001216 <HAL_SPI_MspInit+0x12a>
-  {
-    /* USER CODE BEGIN SPI1_MspInit 0 */
-
-    /* USER CODE END SPI1_MspInit 0 */
-    /* Peripheral clock enable */
-    __HAL_RCC_SPI1_CLK_ENABLE();
- 8001110:	4b44      	ldr	r3, [pc, #272]	@ (8001224 <HAL_SPI_MspInit+0x138>)
- 8001112:	6e1b      	ldr	r3, [r3, #96]	@ 0x60
- 8001114:	4a43      	ldr	r2, [pc, #268]	@ (8001224 <HAL_SPI_MspInit+0x138>)
- 8001116:	f443 5380 	orr.w	r3, r3, #4096	@ 0x1000
- 800111a:	6613      	str	r3, [r2, #96]	@ 0x60
- 800111c:	4b41      	ldr	r3, [pc, #260]	@ (8001224 <HAL_SPI_MspInit+0x138>)
- 800111e:	6e1b      	ldr	r3, [r3, #96]	@ 0x60
- 8001120:	f403 5380 	and.w	r3, r3, #4096	@ 0x1000
- 8001124:	613b      	str	r3, [r7, #16]
- 8001126:	693b      	ldr	r3, [r7, #16]
-
-    __HAL_RCC_GPIOA_CLK_ENABLE();
- 8001128:	4b3e      	ldr	r3, [pc, #248]	@ (8001224 <HAL_SPI_MspInit+0x138>)
- 800112a:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
- 800112c:	4a3d      	ldr	r2, [pc, #244]	@ (8001224 <HAL_SPI_MspInit+0x138>)
- 800112e:	f043 0301 	orr.w	r3, r3, #1
- 8001132:	64d3      	str	r3, [r2, #76]	@ 0x4c
- 8001134:	4b3b      	ldr	r3, [pc, #236]	@ (8001224 <HAL_SPI_MspInit+0x138>)
- 8001136:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
- 8001138:	f003 0301 	and.w	r3, r3, #1
- 800113c:	60fb      	str	r3, [r7, #12]
- 800113e:	68fb      	ldr	r3, [r7, #12]
-    PA4     ------> SPI1_NSS
-    PA5     ------> SPI1_SCK
-    PA6     ------> SPI1_MISO
-    PA7     ------> SPI1_MOSI
-    */
-    GPIO_InitStruct.Pin = GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7;
- 8001140:	23f0      	movs	r3, #240	@ 0xf0
- 8001142:	617b      	str	r3, [r7, #20]
-    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
- 8001144:	2302      	movs	r3, #2
- 8001146:	61bb      	str	r3, [r7, #24]
-    GPIO_InitStruct.Pull = GPIO_NOPULL;
- 8001148:	2300      	movs	r3, #0
- 800114a:	61fb      	str	r3, [r7, #28]
-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
- 800114c:	2303      	movs	r3, #3
- 800114e:	623b      	str	r3, [r7, #32]
-    GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
- 8001150:	2305      	movs	r3, #5
- 8001152:	627b      	str	r3, [r7, #36]	@ 0x24
-    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
- 8001154:	f107 0314 	add.w	r3, r7, #20
- 8001158:	4619      	mov	r1, r3
- 800115a:	f04f 4090 	mov.w	r0, #1207959552	@ 0x48000000
- 800115e:	f000 fe43 	bl	8001de8 <HAL_GPIO_Init>
-
-    /* SPI1 DMA Init */
-    /* SPI1_RX Init */
-    hdma_spi1_rx.Instance = DMA1_Channel1;
- 8001162:	4b31      	ldr	r3, [pc, #196]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 8001164:	4a31      	ldr	r2, [pc, #196]	@ (800122c <HAL_SPI_MspInit+0x140>)
- 8001166:	601a      	str	r2, [r3, #0]
-    hdma_spi1_rx.Init.Request = DMA_REQUEST_SPI1_RX;
- 8001168:	4b2f      	ldr	r3, [pc, #188]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 800116a:	220a      	movs	r2, #10
- 800116c:	605a      	str	r2, [r3, #4]
-    hdma_spi1_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
- 800116e:	4b2e      	ldr	r3, [pc, #184]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 8001170:	2200      	movs	r2, #0
- 8001172:	609a      	str	r2, [r3, #8]
-    hdma_spi1_rx.Init.PeriphInc = DMA_PINC_DISABLE;
- 8001174:	4b2c      	ldr	r3, [pc, #176]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 8001176:	2200      	movs	r2, #0
- 8001178:	60da      	str	r2, [r3, #12]
-    hdma_spi1_rx.Init.MemInc = DMA_MINC_ENABLE;
- 800117a:	4b2b      	ldr	r3, [pc, #172]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 800117c:	2280      	movs	r2, #128	@ 0x80
- 800117e:	611a      	str	r2, [r3, #16]
-    hdma_spi1_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
- 8001180:	4b29      	ldr	r3, [pc, #164]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 8001182:	2200      	movs	r2, #0
- 8001184:	615a      	str	r2, [r3, #20]
-    hdma_spi1_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
- 8001186:	4b28      	ldr	r3, [pc, #160]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 8001188:	2200      	movs	r2, #0
- 800118a:	619a      	str	r2, [r3, #24]
-    hdma_spi1_rx.Init.Mode = DMA_NORMAL;
- 800118c:	4b26      	ldr	r3, [pc, #152]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 800118e:	2200      	movs	r2, #0
- 8001190:	61da      	str	r2, [r3, #28]
-    hdma_spi1_rx.Init.Priority = DMA_PRIORITY_LOW;
- 8001192:	4b25      	ldr	r3, [pc, #148]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 8001194:	2200      	movs	r2, #0
- 8001196:	621a      	str	r2, [r3, #32]
-    if (HAL_DMA_Init(&hdma_spi1_rx) != HAL_OK)
- 8001198:	4823      	ldr	r0, [pc, #140]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 800119a:	f000 fb2f 	bl	80017fc <HAL_DMA_Init>
- 800119e:	4603      	mov	r3, r0
- 80011a0:	2b00      	cmp	r3, #0
- 80011a2:	d001      	beq.n	80011a8 <HAL_SPI_MspInit+0xbc>
-    {
-      Error_Handler();
- 80011a4:	f7ff ff1a 	bl	8000fdc <Error_Handler>
-    }
-
-    __HAL_LINKDMA(hspi,hdmarx,hdma_spi1_rx);
- 80011a8:	687b      	ldr	r3, [r7, #4]
- 80011aa:	4a1f      	ldr	r2, [pc, #124]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 80011ac:	659a      	str	r2, [r3, #88]	@ 0x58
- 80011ae:	4a1e      	ldr	r2, [pc, #120]	@ (8001228 <HAL_SPI_MspInit+0x13c>)
- 80011b0:	687b      	ldr	r3, [r7, #4]
- 80011b2:	6293      	str	r3, [r2, #40]	@ 0x28
-
-    /* SPI1_TX Init */
-    hdma_spi1_tx.Instance = DMA1_Channel2;
- 80011b4:	4b1e      	ldr	r3, [pc, #120]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011b6:	4a1f      	ldr	r2, [pc, #124]	@ (8001234 <HAL_SPI_MspInit+0x148>)
- 80011b8:	601a      	str	r2, [r3, #0]
-    hdma_spi1_tx.Init.Request = DMA_REQUEST_SPI1_TX;
- 80011ba:	4b1d      	ldr	r3, [pc, #116]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011bc:	220b      	movs	r2, #11
- 80011be:	605a      	str	r2, [r3, #4]
-    hdma_spi1_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
- 80011c0:	4b1b      	ldr	r3, [pc, #108]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011c2:	2210      	movs	r2, #16
- 80011c4:	609a      	str	r2, [r3, #8]
-    hdma_spi1_tx.Init.PeriphInc = DMA_PINC_DISABLE;
- 80011c6:	4b1a      	ldr	r3, [pc, #104]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011c8:	2200      	movs	r2, #0
- 80011ca:	60da      	str	r2, [r3, #12]
-    hdma_spi1_tx.Init.MemInc = DMA_MINC_ENABLE;
- 80011cc:	4b18      	ldr	r3, [pc, #96]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011ce:	2280      	movs	r2, #128	@ 0x80
- 80011d0:	611a      	str	r2, [r3, #16]
-    hdma_spi1_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
- 80011d2:	4b17      	ldr	r3, [pc, #92]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011d4:	2200      	movs	r2, #0
- 80011d6:	615a      	str	r2, [r3, #20]
-    hdma_spi1_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
- 80011d8:	4b15      	ldr	r3, [pc, #84]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011da:	2200      	movs	r2, #0
- 80011dc:	619a      	str	r2, [r3, #24]
-    hdma_spi1_tx.Init.Mode = DMA_NORMAL;
- 80011de:	4b14      	ldr	r3, [pc, #80]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011e0:	2200      	movs	r2, #0
- 80011e2:	61da      	str	r2, [r3, #28]
-    hdma_spi1_tx.Init.Priority = DMA_PRIORITY_LOW;
- 80011e4:	4b12      	ldr	r3, [pc, #72]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011e6:	2200      	movs	r2, #0
- 80011e8:	621a      	str	r2, [r3, #32]
-    if (HAL_DMA_Init(&hdma_spi1_tx) != HAL_OK)
- 80011ea:	4811      	ldr	r0, [pc, #68]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011ec:	f000 fb06 	bl	80017fc <HAL_DMA_Init>
- 80011f0:	4603      	mov	r3, r0
- 80011f2:	2b00      	cmp	r3, #0
- 80011f4:	d001      	beq.n	80011fa <HAL_SPI_MspInit+0x10e>
-    {
-      Error_Handler();
- 80011f6:	f7ff fef1 	bl	8000fdc <Error_Handler>
-    }
-
-    __HAL_LINKDMA(hspi,hdmatx,hdma_spi1_tx);
- 80011fa:	687b      	ldr	r3, [r7, #4]
- 80011fc:	4a0c      	ldr	r2, [pc, #48]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 80011fe:	655a      	str	r2, [r3, #84]	@ 0x54
- 8001200:	4a0b      	ldr	r2, [pc, #44]	@ (8001230 <HAL_SPI_MspInit+0x144>)
- 8001202:	687b      	ldr	r3, [r7, #4]
- 8001204:	6293      	str	r3, [r2, #40]	@ 0x28
-
-    /* SPI1 interrupt Init */
-    HAL_NVIC_SetPriority(SPI1_IRQn, 0, 0);
- 8001206:	2200      	movs	r2, #0
- 8001208:	2100      	movs	r1, #0
- 800120a:	2023      	movs	r0, #35	@ 0x23
- 800120c:	f000 fabf 	bl	800178e <HAL_NVIC_SetPriority>
-    HAL_NVIC_EnableIRQ(SPI1_IRQn);
- 8001210:	2023      	movs	r0, #35	@ 0x23
- 8001212:	f000 fad8 	bl	80017c6 <HAL_NVIC_EnableIRQ>
-
-    /* USER CODE END SPI1_MspInit 1 */
-
-  }
-
-}
- 8001216:	bf00      	nop
- 8001218:	3728      	adds	r7, #40	@ 0x28
- 800121a:	46bd      	mov	sp, r7
- 800121c:	bd80      	pop	{r7, pc}
- 800121e:	bf00      	nop
- 8001220:	40013000 	.word	0x40013000
- 8001224:	40021000 	.word	0x40021000
- 8001228:	200400e0 	.word	0x200400e0
- 800122c:	40020008 	.word	0x40020008
- 8001230:	20040140 	.word	0x20040140
- 8001234:	4002001c 	.word	0x4002001c
-
-08001238 <HAL_UART_MspInit>:
+080010ec <HAL_UART_MspInit>:
   * This function configures the hardware resources used in this example
   * @param huart: UART handle pointer
   * @retval None
   */
 void HAL_UART_MspInit(UART_HandleTypeDef* huart)
 {
- 8001238:	b580      	push	{r7, lr}
- 800123a:	b0b0      	sub	sp, #192	@ 0xc0
- 800123c:	af00      	add	r7, sp, #0
- 800123e:	6078      	str	r0, [r7, #4]
+ 80010ec:	b580      	push	{r7, lr}
+ 80010ee:	b0b0      	sub	sp, #192	@ 0xc0
+ 80010f0:	af00      	add	r7, sp, #0
+ 80010f2:	6078      	str	r0, [r7, #4]
   GPIO_InitTypeDef GPIO_InitStruct = {0};
- 8001240:	f107 03ac 	add.w	r3, r7, #172	@ 0xac
- 8001244:	2200      	movs	r2, #0
- 8001246:	601a      	str	r2, [r3, #0]
- 8001248:	605a      	str	r2, [r3, #4]
- 800124a:	609a      	str	r2, [r3, #8]
- 800124c:	60da      	str	r2, [r3, #12]
- 800124e:	611a      	str	r2, [r3, #16]
+ 80010f4:	f107 03ac 	add.w	r3, r7, #172	@ 0xac
+ 80010f8:	2200      	movs	r2, #0
+ 80010fa:	601a      	str	r2, [r3, #0]
+ 80010fc:	605a      	str	r2, [r3, #4]
+ 80010fe:	609a      	str	r2, [r3, #8]
+ 8001100:	60da      	str	r2, [r3, #12]
+ 8001102:	611a      	str	r2, [r3, #16]
   RCC_PeriphCLKInitTypeDef PeriphClkInit = {0};
- 8001250:	f107 0318 	add.w	r3, r7, #24
- 8001254:	2294      	movs	r2, #148	@ 0x94
- 8001256:	2100      	movs	r1, #0
- 8001258:	4618      	mov	r0, r3
- 800125a:	f005 fa69 	bl	8006730 <memset>
+ 8001104:	f107 0318 	add.w	r3, r7, #24
+ 8001108:	2294      	movs	r2, #148	@ 0x94
+ 800110a:	2100      	movs	r1, #0
+ 800110c:	4618      	mov	r0, r3
+ 800110e:	f005 fb0f 	bl	8006730 <memset>
   if(huart->Instance==LPUART1)
- 800125e:	687b      	ldr	r3, [r7, #4]
- 8001260:	681b      	ldr	r3, [r3, #0]
- 8001262:	4a43      	ldr	r2, [pc, #268]	@ (8001370 <HAL_UART_MspInit+0x138>)
- 8001264:	4293      	cmp	r3, r2
- 8001266:	d13e      	bne.n	80012e6 <HAL_UART_MspInit+0xae>
+ 8001112:	687b      	ldr	r3, [r7, #4]
+ 8001114:	681b      	ldr	r3, [r3, #0]
+ 8001116:	4a43      	ldr	r2, [pc, #268]	@ (8001224 <HAL_UART_MspInit+0x138>)
+ 8001118:	4293      	cmp	r3, r2
+ 800111a:	d13e      	bne.n	800119a <HAL_UART_MspInit+0xae>
 
     /* USER CODE END LPUART1_MspInit 0 */
 
   /** Initializes the peripherals clock
   */
     PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_LPUART1;
- 8001268:	2320      	movs	r3, #32
- 800126a:	61bb      	str	r3, [r7, #24]
+ 800111c:	2320      	movs	r3, #32
+ 800111e:	61bb      	str	r3, [r7, #24]
     PeriphClkInit.Lpuart1ClockSelection = RCC_LPUART1CLKSOURCE_PCLK1;
- 800126c:	2300      	movs	r3, #0
- 800126e:	66bb      	str	r3, [r7, #104]	@ 0x68
+ 8001120:	2300      	movs	r3, #0
+ 8001122:	66bb      	str	r3, [r7, #104]	@ 0x68
     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
- 8001270:	f107 0318 	add.w	r3, r7, #24
- 8001274:	4618      	mov	r0, r3
- 8001276:	f002 fb8b 	bl	8003990 <HAL_RCCEx_PeriphCLKConfig>
- 800127a:	4603      	mov	r3, r0
- 800127c:	2b00      	cmp	r3, #0
- 800127e:	d001      	beq.n	8001284 <HAL_UART_MspInit+0x4c>
+ 8001124:	f107 0318 	add.w	r3, r7, #24
+ 8001128:	4618      	mov	r0, r3
+ 800112a:	f002 fc31 	bl	8003990 <HAL_RCCEx_PeriphCLKConfig>
+ 800112e:	4603      	mov	r3, r0
+ 8001130:	2b00      	cmp	r3, #0
+ 8001132:	d001      	beq.n	8001138 <HAL_UART_MspInit+0x4c>
     {
       Error_Handler();
- 8001280:	f7ff feac 	bl	8000fdc <Error_Handler>
+ 8001134:	f7ff ff52 	bl	8000fdc <Error_Handler>
     }
 
     /* Peripheral clock enable */
     __HAL_RCC_LPUART1_CLK_ENABLE();
- 8001284:	4b3b      	ldr	r3, [pc, #236]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 8001286:	6ddb      	ldr	r3, [r3, #92]	@ 0x5c
- 8001288:	4a3a      	ldr	r2, [pc, #232]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 800128a:	f043 0301 	orr.w	r3, r3, #1
- 800128e:	65d3      	str	r3, [r2, #92]	@ 0x5c
- 8001290:	4b38      	ldr	r3, [pc, #224]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 8001292:	6ddb      	ldr	r3, [r3, #92]	@ 0x5c
- 8001294:	f003 0301 	and.w	r3, r3, #1
- 8001298:	617b      	str	r3, [r7, #20]
- 800129a:	697b      	ldr	r3, [r7, #20]
+ 8001138:	4b3b      	ldr	r3, [pc, #236]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 800113a:	6ddb      	ldr	r3, [r3, #92]	@ 0x5c
+ 800113c:	4a3a      	ldr	r2, [pc, #232]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 800113e:	f043 0301 	orr.w	r3, r3, #1
+ 8001142:	65d3      	str	r3, [r2, #92]	@ 0x5c
+ 8001144:	4b38      	ldr	r3, [pc, #224]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 8001146:	6ddb      	ldr	r3, [r3, #92]	@ 0x5c
+ 8001148:	f003 0301 	and.w	r3, r3, #1
+ 800114c:	617b      	str	r3, [r7, #20]
+ 800114e:	697b      	ldr	r3, [r7, #20]
 
     __HAL_RCC_GPIOG_CLK_ENABLE();
- 800129c:	4b35      	ldr	r3, [pc, #212]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 800129e:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
- 80012a0:	4a34      	ldr	r2, [pc, #208]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 80012a2:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
- 80012a6:	64d3      	str	r3, [r2, #76]	@ 0x4c
- 80012a8:	4b32      	ldr	r3, [pc, #200]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 80012aa:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
- 80012ac:	f003 0340 	and.w	r3, r3, #64	@ 0x40
- 80012b0:	613b      	str	r3, [r7, #16]
- 80012b2:	693b      	ldr	r3, [r7, #16]
+ 8001150:	4b35      	ldr	r3, [pc, #212]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 8001152:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
+ 8001154:	4a34      	ldr	r2, [pc, #208]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 8001156:	f043 0340 	orr.w	r3, r3, #64	@ 0x40
+ 800115a:	64d3      	str	r3, [r2, #76]	@ 0x4c
+ 800115c:	4b32      	ldr	r3, [pc, #200]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 800115e:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
+ 8001160:	f003 0340 	and.w	r3, r3, #64	@ 0x40
+ 8001164:	613b      	str	r3, [r7, #16]
+ 8001166:	693b      	ldr	r3, [r7, #16]
     HAL_PWREx_EnableVddIO2();
- 80012b4:	f001 fc84 	bl	8002bc0 <HAL_PWREx_EnableVddIO2>
+ 8001168:	f001 fd2a 	bl	8002bc0 <HAL_PWREx_EnableVddIO2>
     /**LPUART1 GPIO Configuration
     PG7     ------> LPUART1_TX
     PG8     ------> LPUART1_RX
     */
     GPIO_InitStruct.Pin = GPIO_PIN_7|GPIO_PIN_8;
- 80012b8:	f44f 73c0 	mov.w	r3, #384	@ 0x180
- 80012bc:	f8c7 30ac 	str.w	r3, [r7, #172]	@ 0xac
+ 800116c:	f44f 73c0 	mov.w	r3, #384	@ 0x180
+ 8001170:	f8c7 30ac 	str.w	r3, [r7, #172]	@ 0xac
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
- 80012c0:	2302      	movs	r3, #2
- 80012c2:	f8c7 30b0 	str.w	r3, [r7, #176]	@ 0xb0
+ 8001174:	2302      	movs	r3, #2
+ 8001176:	f8c7 30b0 	str.w	r3, [r7, #176]	@ 0xb0
     GPIO_InitStruct.Pull = GPIO_NOPULL;
- 80012c6:	2300      	movs	r3, #0
- 80012c8:	f8c7 30b4 	str.w	r3, [r7, #180]	@ 0xb4
+ 800117a:	2300      	movs	r3, #0
+ 800117c:	f8c7 30b4 	str.w	r3, [r7, #180]	@ 0xb4
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
- 80012cc:	2303      	movs	r3, #3
- 80012ce:	f8c7 30b8 	str.w	r3, [r7, #184]	@ 0xb8
+ 8001180:	2303      	movs	r3, #3
+ 8001182:	f8c7 30b8 	str.w	r3, [r7, #184]	@ 0xb8
     GPIO_InitStruct.Alternate = GPIO_AF8_LPUART1;
- 80012d2:	2308      	movs	r3, #8
- 80012d4:	f8c7 30bc 	str.w	r3, [r7, #188]	@ 0xbc
+ 8001186:	2308      	movs	r3, #8
+ 8001188:	f8c7 30bc 	str.w	r3, [r7, #188]	@ 0xbc
     HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
- 80012d8:	f107 03ac 	add.w	r3, r7, #172	@ 0xac
- 80012dc:	4619      	mov	r1, r3
- 80012de:	4826      	ldr	r0, [pc, #152]	@ (8001378 <HAL_UART_MspInit+0x140>)
- 80012e0:	f000 fd82 	bl	8001de8 <HAL_GPIO_Init>
+ 800118c:	f107 03ac 	add.w	r3, r7, #172	@ 0xac
+ 8001190:	4619      	mov	r1, r3
+ 8001192:	4826      	ldr	r0, [pc, #152]	@ (800122c <HAL_UART_MspInit+0x140>)
+ 8001194:	f000 fe28 	bl	8001de8 <HAL_GPIO_Init>
     /* USER CODE BEGIN USART2_MspInit 1 */
 
     /* USER CODE END USART2_MspInit 1 */
   }
 
 }
- 80012e4:	e03f      	b.n	8001366 <HAL_UART_MspInit+0x12e>
+ 8001198:	e03f      	b.n	800121a <HAL_UART_MspInit+0x12e>
   else if(huart->Instance==USART2)
- 80012e6:	687b      	ldr	r3, [r7, #4]
- 80012e8:	681b      	ldr	r3, [r3, #0]
- 80012ea:	4a24      	ldr	r2, [pc, #144]	@ (800137c <HAL_UART_MspInit+0x144>)
- 80012ec:	4293      	cmp	r3, r2
- 80012ee:	d13a      	bne.n	8001366 <HAL_UART_MspInit+0x12e>
+ 800119a:	687b      	ldr	r3, [r7, #4]
+ 800119c:	681b      	ldr	r3, [r3, #0]
+ 800119e:	4a24      	ldr	r2, [pc, #144]	@ (8001230 <HAL_UART_MspInit+0x144>)
+ 80011a0:	4293      	cmp	r3, r2
+ 80011a2:	d13a      	bne.n	800121a <HAL_UART_MspInit+0x12e>
     PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_USART2;
- 80012f0:	2302      	movs	r3, #2
- 80012f2:	61bb      	str	r3, [r7, #24]
+ 80011a4:	2302      	movs	r3, #2
+ 80011a6:	61bb      	str	r3, [r7, #24]
     PeriphClkInit.Usart2ClockSelection = RCC_USART2CLKSOURCE_PCLK1;
- 80012f4:	2300      	movs	r3, #0
- 80012f6:	65bb      	str	r3, [r7, #88]	@ 0x58
+ 80011a8:	2300      	movs	r3, #0
+ 80011aa:	65bb      	str	r3, [r7, #88]	@ 0x58
     if (HAL_RCCEx_PeriphCLKConfig(&PeriphClkInit) != HAL_OK)
- 80012f8:	f107 0318 	add.w	r3, r7, #24
- 80012fc:	4618      	mov	r0, r3
- 80012fe:	f002 fb47 	bl	8003990 <HAL_RCCEx_PeriphCLKConfig>
- 8001302:	4603      	mov	r3, r0
- 8001304:	2b00      	cmp	r3, #0
- 8001306:	d001      	beq.n	800130c <HAL_UART_MspInit+0xd4>
+ 80011ac:	f107 0318 	add.w	r3, r7, #24
+ 80011b0:	4618      	mov	r0, r3
+ 80011b2:	f002 fbed 	bl	8003990 <HAL_RCCEx_PeriphCLKConfig>
+ 80011b6:	4603      	mov	r3, r0
+ 80011b8:	2b00      	cmp	r3, #0
+ 80011ba:	d001      	beq.n	80011c0 <HAL_UART_MspInit+0xd4>
       Error_Handler();
- 8001308:	f7ff fe68 	bl	8000fdc <Error_Handler>
+ 80011bc:	f7ff ff0e 	bl	8000fdc <Error_Handler>
     __HAL_RCC_USART2_CLK_ENABLE();
- 800130c:	4b19      	ldr	r3, [pc, #100]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 800130e:	6d9b      	ldr	r3, [r3, #88]	@ 0x58
- 8001310:	4a18      	ldr	r2, [pc, #96]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 8001312:	f443 3300 	orr.w	r3, r3, #131072	@ 0x20000
- 8001316:	6593      	str	r3, [r2, #88]	@ 0x58
- 8001318:	4b16      	ldr	r3, [pc, #88]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 800131a:	6d9b      	ldr	r3, [r3, #88]	@ 0x58
- 800131c:	f403 3300 	and.w	r3, r3, #131072	@ 0x20000
- 8001320:	60fb      	str	r3, [r7, #12]
- 8001322:	68fb      	ldr	r3, [r7, #12]
+ 80011c0:	4b19      	ldr	r3, [pc, #100]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 80011c2:	6d9b      	ldr	r3, [r3, #88]	@ 0x58
+ 80011c4:	4a18      	ldr	r2, [pc, #96]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 80011c6:	f443 3300 	orr.w	r3, r3, #131072	@ 0x20000
+ 80011ca:	6593      	str	r3, [r2, #88]	@ 0x58
+ 80011cc:	4b16      	ldr	r3, [pc, #88]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 80011ce:	6d9b      	ldr	r3, [r3, #88]	@ 0x58
+ 80011d0:	f403 3300 	and.w	r3, r3, #131072	@ 0x20000
+ 80011d4:	60fb      	str	r3, [r7, #12]
+ 80011d6:	68fb      	ldr	r3, [r7, #12]
     __HAL_RCC_GPIOD_CLK_ENABLE();
- 8001324:	4b13      	ldr	r3, [pc, #76]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 8001326:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
- 8001328:	4a12      	ldr	r2, [pc, #72]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 800132a:	f043 0308 	orr.w	r3, r3, #8
- 800132e:	64d3      	str	r3, [r2, #76]	@ 0x4c
- 8001330:	4b10      	ldr	r3, [pc, #64]	@ (8001374 <HAL_UART_MspInit+0x13c>)
- 8001332:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
- 8001334:	f003 0308 	and.w	r3, r3, #8
- 8001338:	60bb      	str	r3, [r7, #8]
- 800133a:	68bb      	ldr	r3, [r7, #8]
+ 80011d8:	4b13      	ldr	r3, [pc, #76]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 80011da:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
+ 80011dc:	4a12      	ldr	r2, [pc, #72]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 80011de:	f043 0308 	orr.w	r3, r3, #8
+ 80011e2:	64d3      	str	r3, [r2, #76]	@ 0x4c
+ 80011e4:	4b10      	ldr	r3, [pc, #64]	@ (8001228 <HAL_UART_MspInit+0x13c>)
+ 80011e6:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
+ 80011e8:	f003 0308 	and.w	r3, r3, #8
+ 80011ec:	60bb      	str	r3, [r7, #8]
+ 80011ee:	68bb      	ldr	r3, [r7, #8]
     GPIO_InitStruct.Pin = GPIO_PIN_3|GPIO_PIN_5|GPIO_PIN_6;
- 800133c:	2368      	movs	r3, #104	@ 0x68
- 800133e:	f8c7 30ac 	str.w	r3, [r7, #172]	@ 0xac
+ 80011f0:	2368      	movs	r3, #104	@ 0x68
+ 80011f2:	f8c7 30ac 	str.w	r3, [r7, #172]	@ 0xac
     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
- 8001342:	2302      	movs	r3, #2
- 8001344:	f8c7 30b0 	str.w	r3, [r7, #176]	@ 0xb0
+ 80011f6:	2302      	movs	r3, #2
+ 80011f8:	f8c7 30b0 	str.w	r3, [r7, #176]	@ 0xb0
     GPIO_InitStruct.Pull = GPIO_NOPULL;
- 8001348:	2300      	movs	r3, #0
- 800134a:	f8c7 30b4 	str.w	r3, [r7, #180]	@ 0xb4
+ 80011fc:	2300      	movs	r3, #0
+ 80011fe:	f8c7 30b4 	str.w	r3, [r7, #180]	@ 0xb4
     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
- 800134e:	2303      	movs	r3, #3
- 8001350:	f8c7 30b8 	str.w	r3, [r7, #184]	@ 0xb8
+ 8001202:	2303      	movs	r3, #3
+ 8001204:	f8c7 30b8 	str.w	r3, [r7, #184]	@ 0xb8
     GPIO_InitStruct.Alternate = GPIO_AF7_USART2;
- 8001354:	2307      	movs	r3, #7
- 8001356:	f8c7 30bc 	str.w	r3, [r7, #188]	@ 0xbc
+ 8001208:	2307      	movs	r3, #7
+ 800120a:	f8c7 30bc 	str.w	r3, [r7, #188]	@ 0xbc
     HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
- 800135a:	f107 03ac 	add.w	r3, r7, #172	@ 0xac
- 800135e:	4619      	mov	r1, r3
- 8001360:	4807      	ldr	r0, [pc, #28]	@ (8001380 <HAL_UART_MspInit+0x148>)
- 8001362:	f000 fd41 	bl	8001de8 <HAL_GPIO_Init>
+ 800120e:	f107 03ac 	add.w	r3, r7, #172	@ 0xac
+ 8001212:	4619      	mov	r1, r3
+ 8001214:	4807      	ldr	r0, [pc, #28]	@ (8001234 <HAL_UART_MspInit+0x148>)
+ 8001216:	f000 fde7 	bl	8001de8 <HAL_GPIO_Init>
 }
- 8001366:	bf00      	nop
- 8001368:	37c0      	adds	r7, #192	@ 0xc0
- 800136a:	46bd      	mov	sp, r7
- 800136c:	bd80      	pop	{r7, pc}
- 800136e:	bf00      	nop
- 8001370:	40008000 	.word	0x40008000
- 8001374:	40021000 	.word	0x40021000
- 8001378:	48001800 	.word	0x48001800
- 800137c:	40004400 	.word	0x40004400
- 8001380:	48000c00 	.word	0x48000c00
+ 800121a:	bf00      	nop
+ 800121c:	37c0      	adds	r7, #192	@ 0xc0
+ 800121e:	46bd      	mov	sp, r7
+ 8001220:	bd80      	pop	{r7, pc}
+ 8001222:	bf00      	nop
+ 8001224:	40008000 	.word	0x40008000
+ 8001228:	40021000 	.word	0x40021000
+ 800122c:	48001800 	.word	0x48001800
+ 8001230:	40004400 	.word	0x40004400
+ 8001234:	48000c00 	.word	0x48000c00
+
+08001238 <HAL_SPI_MspInit>:
+  * This function configures the hardware resources used in this example
+  * @param hspi: SPI handle pointer
+  * @retval None
+  */
+void HAL_SPI_MspInit(SPI_HandleTypeDef* hspi)
+{
+ 8001238:	b580      	push	{r7, lr}
+ 800123a:	b08a      	sub	sp, #40	@ 0x28
+ 800123c:	af00      	add	r7, sp, #0
+ 800123e:	6078      	str	r0, [r7, #4]
+  GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 8001240:	f107 0314 	add.w	r3, r7, #20
+ 8001244:	2200      	movs	r2, #0
+ 8001246:	601a      	str	r2, [r3, #0]
+ 8001248:	605a      	str	r2, [r3, #4]
+ 800124a:	609a      	str	r2, [r3, #8]
+ 800124c:	60da      	str	r2, [r3, #12]
+ 800124e:	611a      	str	r2, [r3, #16]
+  if(hspi->Instance==SPI1)
+ 8001250:	687b      	ldr	r3, [r7, #4]
+ 8001252:	681b      	ldr	r3, [r3, #0]
+ 8001254:	4a45      	ldr	r2, [pc, #276]	@ (800136c <HAL_SPI_MspInit+0x134>)
+ 8001256:	4293      	cmp	r3, r2
+ 8001258:	f040 8083 	bne.w	8001362 <HAL_SPI_MspInit+0x12a>
+  {
+    /* USER CODE BEGIN SPI1_MspInit 0 */
+
+    /* USER CODE END SPI1_MspInit 0 */
+    /* Peripheral clock enable */
+    __HAL_RCC_SPI1_CLK_ENABLE();
+ 800125c:	4b44      	ldr	r3, [pc, #272]	@ (8001370 <HAL_SPI_MspInit+0x138>)
+ 800125e:	6e1b      	ldr	r3, [r3, #96]	@ 0x60
+ 8001260:	4a43      	ldr	r2, [pc, #268]	@ (8001370 <HAL_SPI_MspInit+0x138>)
+ 8001262:	f443 5380 	orr.w	r3, r3, #4096	@ 0x1000
+ 8001266:	6613      	str	r3, [r2, #96]	@ 0x60
+ 8001268:	4b41      	ldr	r3, [pc, #260]	@ (8001370 <HAL_SPI_MspInit+0x138>)
+ 800126a:	6e1b      	ldr	r3, [r3, #96]	@ 0x60
+ 800126c:	f403 5380 	and.w	r3, r3, #4096	@ 0x1000
+ 8001270:	613b      	str	r3, [r7, #16]
+ 8001272:	693b      	ldr	r3, [r7, #16]
+
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+ 8001274:	4b3e      	ldr	r3, [pc, #248]	@ (8001370 <HAL_SPI_MspInit+0x138>)
+ 8001276:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
+ 8001278:	4a3d      	ldr	r2, [pc, #244]	@ (8001370 <HAL_SPI_MspInit+0x138>)
+ 800127a:	f043 0301 	orr.w	r3, r3, #1
+ 800127e:	64d3      	str	r3, [r2, #76]	@ 0x4c
+ 8001280:	4b3b      	ldr	r3, [pc, #236]	@ (8001370 <HAL_SPI_MspInit+0x138>)
+ 8001282:	6cdb      	ldr	r3, [r3, #76]	@ 0x4c
+ 8001284:	f003 0301 	and.w	r3, r3, #1
+ 8001288:	60fb      	str	r3, [r7, #12]
+ 800128a:	68fb      	ldr	r3, [r7, #12]
+    PA4     ------> SPI1_NSS
+    PA5     ------> SPI1_SCK
+    PA6     ------> SPI1_MISO
+    PA7     ------> SPI1_MOSI
+    */
+    GPIO_InitStruct.Pin = GPIO_PIN_4|GPIO_PIN_5|GPIO_PIN_6|GPIO_PIN_7;
+ 800128c:	23f0      	movs	r3, #240	@ 0xf0
+ 800128e:	617b      	str	r3, [r7, #20]
+    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 8001290:	2302      	movs	r3, #2
+ 8001292:	61bb      	str	r3, [r7, #24]
+    GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 8001294:	2300      	movs	r3, #0
+ 8001296:	61fb      	str	r3, [r7, #28]
+    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 8001298:	2303      	movs	r3, #3
+ 800129a:	623b      	str	r3, [r7, #32]
+    GPIO_InitStruct.Alternate = GPIO_AF5_SPI1;
+ 800129c:	2305      	movs	r3, #5
+ 800129e:	627b      	str	r3, [r7, #36]	@ 0x24
+    HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 80012a0:	f107 0314 	add.w	r3, r7, #20
+ 80012a4:	4619      	mov	r1, r3
+ 80012a6:	f04f 4090 	mov.w	r0, #1207959552	@ 0x48000000
+ 80012aa:	f000 fd9d 	bl	8001de8 <HAL_GPIO_Init>
+
+    /* SPI1 DMA Init */
+    /* SPI1_RX Init */
+    hdma_spi1_rx.Instance = DMA1_Channel1;
+ 80012ae:	4b31      	ldr	r3, [pc, #196]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012b0:	4a31      	ldr	r2, [pc, #196]	@ (8001378 <HAL_SPI_MspInit+0x140>)
+ 80012b2:	601a      	str	r2, [r3, #0]
+    hdma_spi1_rx.Init.Request = DMA_REQUEST_SPI1_RX;
+ 80012b4:	4b2f      	ldr	r3, [pc, #188]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012b6:	220a      	movs	r2, #10
+ 80012b8:	605a      	str	r2, [r3, #4]
+    hdma_spi1_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 80012ba:	4b2e      	ldr	r3, [pc, #184]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012bc:	2200      	movs	r2, #0
+ 80012be:	609a      	str	r2, [r3, #8]
+    hdma_spi1_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 80012c0:	4b2c      	ldr	r3, [pc, #176]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012c2:	2200      	movs	r2, #0
+ 80012c4:	60da      	str	r2, [r3, #12]
+    hdma_spi1_rx.Init.MemInc = DMA_MINC_ENABLE;
+ 80012c6:	4b2b      	ldr	r3, [pc, #172]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012c8:	2280      	movs	r2, #128	@ 0x80
+ 80012ca:	611a      	str	r2, [r3, #16]
+    hdma_spi1_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 80012cc:	4b29      	ldr	r3, [pc, #164]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012ce:	2200      	movs	r2, #0
+ 80012d0:	615a      	str	r2, [r3, #20]
+    hdma_spi1_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 80012d2:	4b28      	ldr	r3, [pc, #160]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012d4:	2200      	movs	r2, #0
+ 80012d6:	619a      	str	r2, [r3, #24]
+    hdma_spi1_rx.Init.Mode = DMA_NORMAL;
+ 80012d8:	4b26      	ldr	r3, [pc, #152]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012da:	2200      	movs	r2, #0
+ 80012dc:	61da      	str	r2, [r3, #28]
+    hdma_spi1_rx.Init.Priority = DMA_PRIORITY_LOW;
+ 80012de:	4b25      	ldr	r3, [pc, #148]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012e0:	2200      	movs	r2, #0
+ 80012e2:	621a      	str	r2, [r3, #32]
+    if (HAL_DMA_Init(&hdma_spi1_rx) != HAL_OK)
+ 80012e4:	4823      	ldr	r0, [pc, #140]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012e6:	f000 fa89 	bl	80017fc <HAL_DMA_Init>
+ 80012ea:	4603      	mov	r3, r0
+ 80012ec:	2b00      	cmp	r3, #0
+ 80012ee:	d001      	beq.n	80012f4 <HAL_SPI_MspInit+0xbc>
+    {
+      Error_Handler();
+ 80012f0:	f7ff fe74 	bl	8000fdc <Error_Handler>
+    }
+
+    __HAL_LINKDMA(hspi,hdmarx,hdma_spi1_rx);
+ 80012f4:	687b      	ldr	r3, [r7, #4]
+ 80012f6:	4a1f      	ldr	r2, [pc, #124]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012f8:	659a      	str	r2, [r3, #88]	@ 0x58
+ 80012fa:	4a1e      	ldr	r2, [pc, #120]	@ (8001374 <HAL_SPI_MspInit+0x13c>)
+ 80012fc:	687b      	ldr	r3, [r7, #4]
+ 80012fe:	6293      	str	r3, [r2, #40]	@ 0x28
+
+    /* SPI1_TX Init */
+    hdma_spi1_tx.Instance = DMA1_Channel2;
+ 8001300:	4b1e      	ldr	r3, [pc, #120]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 8001302:	4a1f      	ldr	r2, [pc, #124]	@ (8001380 <HAL_SPI_MspInit+0x148>)
+ 8001304:	601a      	str	r2, [r3, #0]
+    hdma_spi1_tx.Init.Request = DMA_REQUEST_SPI1_TX;
+ 8001306:	4b1d      	ldr	r3, [pc, #116]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 8001308:	220b      	movs	r2, #11
+ 800130a:	605a      	str	r2, [r3, #4]
+    hdma_spi1_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 800130c:	4b1b      	ldr	r3, [pc, #108]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 800130e:	2210      	movs	r2, #16
+ 8001310:	609a      	str	r2, [r3, #8]
+    hdma_spi1_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 8001312:	4b1a      	ldr	r3, [pc, #104]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 8001314:	2200      	movs	r2, #0
+ 8001316:	60da      	str	r2, [r3, #12]
+    hdma_spi1_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 8001318:	4b18      	ldr	r3, [pc, #96]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 800131a:	2280      	movs	r2, #128	@ 0x80
+ 800131c:	611a      	str	r2, [r3, #16]
+    hdma_spi1_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 800131e:	4b17      	ldr	r3, [pc, #92]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 8001320:	2200      	movs	r2, #0
+ 8001322:	615a      	str	r2, [r3, #20]
+    hdma_spi1_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 8001324:	4b15      	ldr	r3, [pc, #84]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 8001326:	2200      	movs	r2, #0
+ 8001328:	619a      	str	r2, [r3, #24]
+    hdma_spi1_tx.Init.Mode = DMA_NORMAL;
+ 800132a:	4b14      	ldr	r3, [pc, #80]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 800132c:	2200      	movs	r2, #0
+ 800132e:	61da      	str	r2, [r3, #28]
+    hdma_spi1_tx.Init.Priority = DMA_PRIORITY_LOW;
+ 8001330:	4b12      	ldr	r3, [pc, #72]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 8001332:	2200      	movs	r2, #0
+ 8001334:	621a      	str	r2, [r3, #32]
+    if (HAL_DMA_Init(&hdma_spi1_tx) != HAL_OK)
+ 8001336:	4811      	ldr	r0, [pc, #68]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 8001338:	f000 fa60 	bl	80017fc <HAL_DMA_Init>
+ 800133c:	4603      	mov	r3, r0
+ 800133e:	2b00      	cmp	r3, #0
+ 8001340:	d001      	beq.n	8001346 <HAL_SPI_MspInit+0x10e>
+    {
+      Error_Handler();
+ 8001342:	f7ff fe4b 	bl	8000fdc <Error_Handler>
+    }
+
+    __HAL_LINKDMA(hspi,hdmatx,hdma_spi1_tx);
+ 8001346:	687b      	ldr	r3, [r7, #4]
+ 8001348:	4a0c      	ldr	r2, [pc, #48]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 800134a:	655a      	str	r2, [r3, #84]	@ 0x54
+ 800134c:	4a0b      	ldr	r2, [pc, #44]	@ (800137c <HAL_SPI_MspInit+0x144>)
+ 800134e:	687b      	ldr	r3, [r7, #4]
+ 8001350:	6293      	str	r3, [r2, #40]	@ 0x28
+
+    /* SPI1 interrupt Init */
+    HAL_NVIC_SetPriority(SPI1_IRQn, 0, 0);
+ 8001352:	2200      	movs	r2, #0
+ 8001354:	2100      	movs	r1, #0
+ 8001356:	2023      	movs	r0, #35	@ 0x23
+ 8001358:	f000 fa19 	bl	800178e <HAL_NVIC_SetPriority>
+    HAL_NVIC_EnableIRQ(SPI1_IRQn);
+ 800135c:	2023      	movs	r0, #35	@ 0x23
+ 800135e:	f000 fa32 	bl	80017c6 <HAL_NVIC_EnableIRQ>
+
+    /* USER CODE END SPI1_MspInit 1 */
+
+  }
+
+}
+ 8001362:	bf00      	nop
+ 8001364:	3728      	adds	r7, #40	@ 0x28
+ 8001366:	46bd      	mov	sp, r7
+ 8001368:	bd80      	pop	{r7, pc}
+ 800136a:	bf00      	nop
+ 800136c:	40013000 	.word	0x40013000
+ 8001370:	40021000 	.word	0x40021000
+ 8001374:	20040208 	.word	0x20040208
+ 8001378:	40020008 	.word	0x40020008
+ 800137c:	20040268 	.word	0x20040268
+ 8001380:	4002001c 	.word	0x4002001c
 
 08001384 <NMI_Handler>:
 /******************************************************************************/
@@ -2916,7 +2916,7 @@ void DMA1_Channel1_IRQHandler(void)
  80013ee:	bf00      	nop
  80013f0:	bd80      	pop	{r7, pc}
  80013f2:	bf00      	nop
- 80013f4:	200400e0 	.word	0x200400e0
+ 80013f4:	20040208 	.word	0x20040208
 
 080013f8 <DMA1_Channel2_IRQHandler>:
 
@@ -2940,7 +2940,7 @@ void DMA1_Channel2_IRQHandler(void)
  8001402:	bf00      	nop
  8001404:	bd80      	pop	{r7, pc}
  8001406:	bf00      	nop
- 8001408:	20040140 	.word	0x20040140
+ 8001408:	20040268 	.word	0x20040268
 
 0800140c <SPI1_IRQHandler>:
 
@@ -2964,7 +2964,7 @@ void SPI1_IRQHandler(void)
  8001416:	bf00      	nop
  8001418:	bd80      	pop	{r7, pc}
  800141a:	bf00      	nop
- 800141c:	2004007c 	.word	0x2004007c
+ 800141c:	200401a4 	.word	0x200401a4
 
 08001420 <EXTI15_10_IRQHandler>:
 
@@ -11713,7 +11713,7 @@ HAL_StatusTypeDef HAL_SPI_Init(SPI_HandleTypeDef *hspi)
     /* Init the low level hardware : GPIO, CLOCK, NVIC... */
     HAL_SPI_MspInit(hspi);
  8004412:	6878      	ldr	r0, [r7, #4]
- 8004414:	f7fc fe6a 	bl	80010ec <HAL_SPI_MspInit>
+ 8004414:	f7fc ff10 	bl	8001238 <HAL_SPI_MspInit>
 #endif /* USE_HAL_SPI_REGISTER_CALLBACKS */
   }
 
@@ -15470,7 +15470,7 @@ HAL_StatusTypeDef HAL_UART_Init(UART_HandleTypeDef *huart)
     /* Init the low level hardware : GPIO, CLOCK */
     HAL_UART_MspInit(huart);
  8005944:	6878      	ldr	r0, [r7, #4]
- 8005946:	f7fb fc77 	bl	8001238 <HAL_UART_MspInit>
+ 8005946:	f7fb fbd1 	bl	80010ec <HAL_UART_MspInit>
 #endif /* (USE_HAL_UART_REGISTER_CALLBACKS) */
   }
 

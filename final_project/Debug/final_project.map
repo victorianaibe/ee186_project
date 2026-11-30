@@ -253,10 +253,10 @@ Discarded input sections
                 0x00000000        0x7 ./Core/Src/stm32l4xx_hal_msp.o
  .text.HAL_I2C_MspDeInit
                 0x00000000       0x48 ./Core/Src/stm32l4xx_hal_msp.o
- .text.HAL_SPI_MspDeInit
-                0x00000000       0x54 ./Core/Src/stm32l4xx_hal_msp.o
  .text.HAL_UART_MspDeInit
                 0x00000000       0x64 ./Core/Src/stm32l4xx_hal_msp.o
+ .text.HAL_SPI_MspDeInit
+                0x00000000       0x54 ./Core/Src/stm32l4xx_hal_msp.o
  .debug_macro   0x00000000      0xad8 ./Core/Src/stm32l4xx_hal_msp.o
  .debug_macro   0x00000000      0x1ad ./Core/Src/stm32l4xx_hal_msp.o
  .debug_macro   0x00000000       0x2e ./Core/Src/stm32l4xx_hal_msp.o
@@ -3863,12 +3863,12 @@ LOAD /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.id
                 0x080008d4       0x80 ./Core/Src/main.o
  .text.MX_LPUART1_UART_Init
                 0x08000954       0x98 ./Core/Src/main.o
- .text.MX_SPI1_Init
-                0x080009ec       0x7c ./Core/Src/main.o
- .text.MX_DMA_Init
-                0x08000a68       0x64 ./Core/Src/main.o
  .text.MX_USART2_UART_Init
-                0x08000acc       0x98 ./Core/Src/main.o
+                0x080009ec       0x98 ./Core/Src/main.o
+ .text.MX_SPI1_Init
+                0x08000a84       0x7c ./Core/Src/main.o
+ .text.MX_DMA_Init
+                0x08000b00       0x64 ./Core/Src/main.o
  .text.MX_GPIO_Init
                 0x08000b64      0x478 ./Core/Src/main.o
  .text.Error_Handler
@@ -3880,12 +3880,12 @@ LOAD /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.id
  .text.HAL_I2C_MspInit
                 0x08001030       0xbc ./Core/Src/stm32l4xx_hal_msp.o
                 0x08001030                HAL_I2C_MspInit
- .text.HAL_SPI_MspInit
-                0x080010ec      0x14c ./Core/Src/stm32l4xx_hal_msp.o
-                0x080010ec                HAL_SPI_MspInit
  .text.HAL_UART_MspInit
+                0x080010ec      0x14c ./Core/Src/stm32l4xx_hal_msp.o
+                0x080010ec                HAL_UART_MspInit
+ .text.HAL_SPI_MspInit
                 0x08001238      0x14c ./Core/Src/stm32l4xx_hal_msp.o
-                0x08001238                HAL_UART_MspInit
+                0x08001238                HAL_SPI_MspInit
  .text.NMI_Handler
                 0x08001384        0x8 ./Core/Src/stm32l4xx_it.o
                 0x08001384                NMI_Handler
@@ -4378,18 +4378,18 @@ LOAD /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.id
  *(.bss*)
  .bss.hi2c1     0x20040028       0x54 ./Core/Src/main.o
                 0x20040028                hi2c1
- .bss.hspi1     0x2004007c       0x64 ./Core/Src/main.o
-                0x2004007c                hspi1
+ .bss.hlpuart1  0x2004007c       0x94 ./Core/Src/main.o
+                0x2004007c                hlpuart1
+ .bss.huart2    0x20040110       0x94 ./Core/Src/main.o
+                0x20040110                huart2
+ .bss.hspi1     0x200401a4       0x64 ./Core/Src/main.o
+                0x200401a4                hspi1
  .bss.hdma_spi1_rx
-                0x200400e0       0x60 ./Core/Src/main.o
-                0x200400e0                hdma_spi1_rx
+                0x20040208       0x60 ./Core/Src/main.o
+                0x20040208                hdma_spi1_rx
  .bss.hdma_spi1_tx
-                0x20040140       0x60 ./Core/Src/main.o
-                0x20040140                hdma_spi1_tx
- .bss.hlpuart1  0x200401a0       0x94 ./Core/Src/main.o
-                0x200401a0                hlpuart1
- .bss.huart2    0x20040234       0x94 ./Core/Src/main.o
-                0x20040234                huart2
+                0x20040268       0x60 ./Core/Src/main.o
+                0x20040268                hdma_spi1_tx
  .bss.photo     0x200402c8     0x9c40 ./Core/Src/main.o
                 0x200402c8                photo
  .bss.len       0x20049f08        0x4 ./Core/Src/main.o
