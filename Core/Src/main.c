@@ -141,15 +141,13 @@ int convert_to_grayscale(const uint8_t* jpg, uint32_t len) {
         printf("jd_prepare failed: %d\r\n", res);
     	return -1; // ERROR: something has gone wrong with taking in input!
     }
-    printf("prepare is done, now decoding\r\n");
-
-	printf("jpeg: %u x %u, len=%lu\r\n", jdec.width, jdec.height, len);
 
 	if (jdec.width > IMG_WIDTH_PX || jdec.height > 240) {
 	    printf("image too big for gray[]\r\n");
 	    return -3;
 	}
 
+	printf("Beginning decoding!")
 	uint32_t t0 = HAL_GetTick();
     res = jd_decomp(&jdec, out_func, 0);
     printf("decomp result %d in %lu ms\r\n", res, HAL_GetTick() - t0);
@@ -158,7 +156,6 @@ int convert_to_grayscale(const uint8_t* jpg, uint32_t len) {
     	printf("jd_decomp failed: %d\r\n", res);
     	return -2; // ERROR: something has gone wrong decoding!
     }
-	printf("done decoding!\r\n");
 
     return 0; // image is finished -> in gray[]
 }
