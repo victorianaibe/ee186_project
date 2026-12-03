@@ -67,6 +67,7 @@ DMA_HandleTypeDef hdma_spi1_tx;
 uint8_t photo[40000]; /* 40,000 bytes of RAM this is where the photo ends up and the DMA writes to this  */
 volatile uint32_t len=0; /* this is the size of the image */
 volatile uint8_t pressed=0;/* this is 1 if the button is pressed and the interrupt sets it and we use it in the main loop */
+volatile uint8_t print_photo=0; /* this is 1 if the photo should be printed, triggered by the interrupt */
 
 uint8_t gray[100000]; // 100,000 bytes of ram (Need 320 x 240 total)
 uint8_t jpgd_work[8192]; // up to 3092 bytes for jpg decoding work
@@ -115,6 +116,8 @@ uint8_t cam_read(uint8_t reg){
 /* when DMA is done this automatically gets called and we set the camera to cs to high */
 void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi){
 	HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET);
+
+	print_photo = 1;
 }
 
 /* sets pressed to 1 when button is pressed*/
@@ -322,16 +325,6 @@ int main(void)
   HAL_Delay(1000);
   init_printer();
 
-  // int res = convert_to_grayscale(carys_JPG, carys_JPG_len);
-
-  // if (!res) {
-  //    printf("Converting to grayscale failed!");
-  //    return 1;
-  // }
-  // atkinson_dithering(gray, bitmap, IMG_WIDTH_PX, IMG_WIDTH_PX * IMG_HEIGHT_PX);
-
-  // print_image(bitmap, sizeof(bitmap));
-
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -359,7 +352,20 @@ int main(void)
 		  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET);
 		  HAL_SPI_Transmit(&hspi1, &cmd, 1, 10);
 		  HAL_SPI_Receive_DMA(&hspi1, photo, len);
+	  }
 
+	  if (print_photo) {
+		  print_photo = 0;
+
+		  int res = convert_to_grayscale(photo, len);
+
+		  if (res == 0) {
+			  atkinson_dithering(gray, bitmap, IMG_WIDTH_PX, IMG_WIDTH_PX * IMG_HEIGHT_PX);
+			  print_image(bitmap, sizeof(bitmap));
+
+		  } else {
+			  printf("Converting to grayscale failed!");
+		  }
 	  }
   }
   /* USER CODE END 3 */
