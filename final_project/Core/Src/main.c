@@ -118,10 +118,12 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi){
 	HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET);
 
 	print_photo = 1;
+	printf("Attempting to print photo \r\n");
 }
 
 /* sets pressed to 1 when button is pressed*/
 void HAL_GPIO_EXTI_Callback(uint16_t pin){
+	printf("Button pressed \r\n");
 	pressed=1;
 }
 
@@ -201,6 +203,8 @@ int convert_to_grayscale(const uint8_t* jpg, uint32_t len) {
 	JRESULT res;
 	JPG_IO io = {jpg, len, 0};
 
+	printf("Starting conversion to grayscale \r\n");
+
     res = jd_prepare(&jdec, jpgd_in_func, jpgd_work, sizeof(jpgd_work), &io);
 
     if (res != JDR_OK) {
@@ -213,7 +217,7 @@ int convert_to_grayscale(const uint8_t* jpg, uint32_t len) {
 	    return -3;
 	}
 
-	printf("Beginning decoding!");
+	printf("Beginning decoding! \r\n");
 	uint32_t t0 = HAL_GetTick();
     res = jd_decomp(&jdec, out_func, 0);
     printf("decomp result %d in %lu ms\r\n", res, HAL_GetTick() - t0);
@@ -364,8 +368,10 @@ int main(void)
 			  print_image(bitmap, sizeof(bitmap));
 
 		  } else {
-			  printf("Converting to grayscale failed!");
+			  printf("Converting to grayscale failed! \r\n");
 		  }
+
+		  memset(photo, 0, sizeof(photo));
 	  }
   }
   /* USER CODE END 3 */
