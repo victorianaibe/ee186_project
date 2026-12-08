@@ -46,6 +46,12 @@ typedef struct {
 #define PRINTER_WIDTH_BYTES (IMG_WIDTH_PX / 8)
 #define PRINTER_MODE 0
 
+// downsampled preview for BLE
+#define PREVIEW_WIDTH 240
+#define PREVIEW_HEIGHT 180
+#define PREVIEW_BITS 4
+#define PREVIEW_SIZE (PREVIEW_WIDTH * PREVIEW_HEIGHT * PREVIEW_BITS / 8)
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -67,11 +73,18 @@ DMA_HandleTypeDef hdma_spi1_tx;
 uint8_t photo[40000]; /* 40,000 bytes of RAM this is where the photo ends up and the DMA writes to this  */
 volatile uint32_t len=0; /* this is the size of the image */
 volatile uint8_t pressed=0;/* this is 1 if the button is pressed and the interrupt sets it and we use it in the main loop */
-volatile uint8_t print_photo=0; /* this is 1 if the photo should be printed, triggered by the interrupt */
+volatile uint8_t dma_complete=0; /* this is 1 if the photo has been transferred, triggered by the interrupt */
 
 uint8_t gray[100000]; // 100,000 bytes of ram (Need 320 x 240 total)
 uint8_t jpgd_work[8192]; // up to 3092 bytes for jpg decoding work
 uint8_t bitmap[PRINTER_WIDTH_BYTES * IMG_HEIGHT_PX];
+static uint8_t packed_preview[PREVIEW_SIZE]; // allocating 21,600 bytes, each holding two 4-bit pixel values
+
+// state variables for main loop
+uint8_t capture_in_progress = 0; // to prevent another capture
+uint8_t photo_ready = 0; // valid preview is available 
+uint8_t awaiting_decision = 0; // awaiting user decision on approval/rejection
+uint8_t rx_data; // received data from UART
 
 /* USER CODE END PV */
 
@@ -116,8 +129,7 @@ uint8_t cam_read(uint8_t reg){
 /* when DMA is done this automatically gets called and we set the camera to cs to high */
 void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi){
 	HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_SET);
-
-	print_photo = 1;
+	dma_complete = 1;
 }
 
 /* sets pressed to 1 when button is pressed*/
@@ -226,6 +238,29 @@ int convert_to_grayscale(const uint8_t* jpg, uint32_t len) {
     return 0; // image is finished -> in gray[]
 }
 
+// downsampling function for 320 x 240 image --> 240 x 180 preview
+// nearest neighbor downsampling, since computationally efficient and simple
+void prepare_preview(const uint8_t *src, uint8_t *dst) {
+    uint32_t idx = 0;
+    // vertical downsampling
+    for (uint32_t y = 0; y < PREVIEW_HEIGHT; y++) { 
+        uint32_t src_y = y * IMG_HEIGHT_PX / PREVIEW_HEIGHT; // preview y coord
+
+        // horizontal downsampling
+        for (uint32_t x = 0; x < PREVIEW_WIDTH; x += 2) {
+            uint32_t src_x1 = x * IMG_WIDTH_PX / PREVIEW_WIDTH; // preview x coord for first pixel
+            uint32_t src_x2 = (x + 1) * IMG_WIDTH_PX / PREVIEW_WIDTH; // preview x coord for second pixel
+
+            // accessing original pixels
+            uint8_t p1 = src[src_y * IMG_WIDTH_PX + src_x1];
+            uint8_t p2 = src[src_y * IMG_WIDTH_PX + src_x2];
+            
+            // lossy compression, dropping lower 4 bits of each pizel
+            dst[idx++] = (p1 & 0xF0) | (p2 >> 4); // packing two 4-bit pixels into one byte
+        }
+    }
+}
+
 void atkinson_dithering(const uint8_t *pixels, uint8_t *bitmap, uint32_t width, uint32_t len_gray) {
 	const uint32_t N = 2 * width;
 	int16_t err[N];
@@ -329,44 +364,88 @@ int main(void)
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  while (1)
-  {
+  while (1) {
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-	  if (pressed)
-	  {
-		  pressed =0;
-		  /* clear last photo*/
-		  cam_write(0x04, 0x01);
-		  /* start capture*/
-		  cam_write(0x04, 0x02);
-		  /* check to see if the photo is done*/
-		  while(!(cam_read(0x41) & 0x08)){}
-		  /* the camera holds size of the photo in 3 registers  */
-		  len = cam_read(0x42)| (cam_read(0x43) << 8) |((cam_read(0x44) & 0x7F) << 16);
-		  if(len > sizeof(photo)) len = sizeof(photo);
-		  /* 0x3c is the camera's burst read command*/
-		  uint8_t cmd = 0x3C;
-		  /* set low (we are streaming)*/
-		  HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET);
-		  HAL_SPI_Transmit(&hspi1, &cmd, 1, 10);
-		  HAL_SPI_Receive_DMA(&hspi1, photo, len);
-	  }
-
-	  if (print_photo) {
-		  print_photo = 0;
-
+	  if (pressed) {
+		pressed = 0;
+        if (!capture_in_progress && !photo_ready) {
+            capture_in_progress = 1; // prevents another capture from starting
+            /* clear last photo*/
+            cam_write(0x04, 0x01);
+            /* start capture*/
+            cam_write(0x04, 0x02);
+            /* check to see if the photo is done*/
+            while(!(cam_read(0x41) & 0x08)){}
+            /* the camera holds size of the photo in 3 registers  */
+            len = cam_read(0x42)| (cam_read(0x43) << 8) |((cam_read(0x44) & 0x7F) << 16);
+            if(len > sizeof(photo)) len = sizeof(photo);
+            /* 0x3c is the camera's burst read command*/
+            uint8_t cmd = 0x3C;
+            /* set low (we are streaming)*/
+            HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET);
+            HAL_SPI_Transmit(&hspi1, &cmd, 1, 10);
+            HAL_SPI_Receive_DMA(&hspi1, photo, len);
+	    }
+      }
+	  if (dma_complete) {
+		  dma_complete = 0;
 		  int res = convert_to_grayscale(photo, len);
-
 		  if (res == 0) {
-			  atkinson_dithering(gray, bitmap, IMG_WIDTH_PX, IMG_WIDTH_PX * IMG_HEIGHT_PX);
-			  print_image(bitmap, sizeof(bitmap));
+            // ble integration
+            uint32_t start = HAL_GetTick();
+            prepare_preview(gray, packed_preview);
+            printf("Preprocessing time: %lu ms\r\n", HAL_GetTick() - start);
+            photo_ready = 1; // valid preview is available
+            printf("Photo is ready for BLE transmission!");
+            // atkinson_dithering(gray, bitmap, IMG_WIDTH_PX, IMG_WIDTH_PX * IMG_HEIGHT_PX);
+			// print_image(bitmap, sizeof(bitmap));
 
 		  } else {
 			  printf("Converting to grayscale failed!");
 		  }
+        capture_in_progress = 0; // allow another capture to start
 	  }
+    // BLE command handling
+    if (HAL_UART_Receive(&huart3, &rx_data, 1, 1) == HAL_OK) {
+        if (rx_data == 'I') {
+            if (photo_ready) {
+                printf("Starting compressed image transmission...\r\n");
+                uint32_t start = HAL_GetTick();
+                HAL_StatusTypeDef status = HAL_UART_Transmit(&huart3, packed_preview, sizeof(packed_preview), 30000);
+                uint32_t elapsed = HAL_GetTick() - start;
+                printf("UART status: %d\r\n", status);
+                printf("Image transfer time: %lu ms\r\n", elapsed);
+                if (status == HAL_OK) {
+                    awaiting_decision = 1;
+                }
+            } else {
+                printf("No photo ready for transmission.\r\n");
+            }
+        }
+        else if (rx_data == 'P') {
+            if (photo_ready && awaiting_decision) {
+                printf("Photo approved! Printing...\r\n");
+                // existing printer pipeline
+                atkinson_dithering(gray, bitmap, IMG_WIDTH_PX, IMG_WIDTH_PX * IMG_HEIGHT_PX);
+                print_image(bitmap, sizeof(bitmap));
+                // reset for next capture
+                awaiting_decision = 0;
+                photo_ready = 0;
+                pressed = 0;
+            }
+        }
+        else if (rx_data == 'R') {
+            if (photo_ready && awaiting_decision) {
+                printf("Photo rejected.\r\n");
+                // reset for next capture
+                awaiting_decision = 0;
+                photo_ready = 0;
+                pressed = 0;
+            }
+        }
+    }
   }
   /* USER CODE END 3 */
 }
