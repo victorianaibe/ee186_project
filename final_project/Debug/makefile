@@ -60,8 +60,8 @@ all: main-build
 main-build: final_project.elf secondary-outputs
 
 # Tool invocations
-final_project.elf final_project.map: $(OBJS) $(USER_OBJS) /Users/victorianaibe/Documents/Stanford/Senior/Fall/EE186/ee186_project/final_project/STM32L4R5ZITXP_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "final_project.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/Users/victorianaibe/Documents/Stanford/Senior/Fall/EE186/ee186_project/final_project/STM32L4R5ZITXP_FLASH.ld" --specs=nosys.specs -Wl,-Map="final_project.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+final_project.elf final_project.map: $(OBJS) $(USER_OBJS) /Users/sabrina/stanford/year\ 3/ee186/stm32/thermalprinter/final_project/STM32L4R5ZITXP_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "final_project.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/Users/sabrina/stanford/year 3/ee186/stm32/thermalprinter/final_project/STM32L4R5ZITXP_FLASH.ld" --specs=nosys.specs -Wl,-Map="final_project.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 

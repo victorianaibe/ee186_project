@@ -52,6 +52,10 @@ typedef struct {
 #define PREVIEW_BITS 4
 #define PREVIEW_SIZE (PREVIEW_WIDTH * PREVIEW_HEIGHT * PREVIEW_BITS / 8)
 
+// button
+#define BUTTON_GPIO GPIO_PIN_7
+#define FLASH_COUNTDOWN_SEC 3
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -138,10 +142,8 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi){
 
 /* sets pressed to 1 when button is pressed*/
 void HAL_GPIO_EXTI_Callback(uint16_t pin){
-	// printf("Button pressed \r\n");
+	printf("Button pressed \r\n");
 	pressed=1;
-	HAL_GPIO_WritePin(GPIOF, GPIO_PIN_7, 1);
-
 }
 
 /* uses tables to configure the cam sensor*/
@@ -299,6 +301,19 @@ void atkinson_dithering(const uint8_t *pixels, uint8_t *bitmap, uint32_t width, 
 	printf("Finished dithering in %lu ms\r\n", HAL_GetTick() - t0);
 }
 
+// button flash sequence
+void flash_countdown_sequence() {
+
+	for (int i = 0; i < FLASH_COUNTDOWN_SEC - 1; i++) {
+		HAL_GPIO_WritePin(GPIOF, BUTTON_GPIO, 1);
+		HAL_Delay(700);
+		HAL_GPIO_WritePin(GPIOF, BUTTON_GPIO, 0);
+		HAL_Delay(300);
+	}
+	HAL_GPIO_WritePin(GPIOF, BUTTON_GPIO, 1);
+	HAL_Delay(1500);
+}
+
 /* USER CODE END 0 */
 
 /**
@@ -380,6 +395,10 @@ int main(void)
     /* USER CODE BEGIN 3 */
 	  if (pressed) {
 		pressed = 0;
+
+		// before: flashing timer countdown
+		flash_countdown_sequence();
+
         if (!capture_in_progress && !photo_ready) {
             capture_in_progress = 1; // prevents another capture from starting
             printf("Starting camera capture...\r\n");
@@ -389,7 +408,7 @@ int main(void)
             cam_write(0x04, 0x02);
             /* check to see if the photo is done*/
             while(!(cam_read(0x41) & 0x08)){}
-            HAL_GPIO_WritePin(GPIOF, GPIO_PIN_7, 0);
+            HAL_GPIO_WritePin(GPIOF, BUTTON_GPIO, 0);
             /* the camera holds size of the photo in 3 registers  */
             len = cam_read(0x42)| (cam_read(0x43) << 8) |((cam_read(0x44) & 0x7F) << 16);
             if(len > sizeof(photo)) len = sizeof(photo);
@@ -412,8 +431,6 @@ int main(void)
             photo_ready = 1; // valid preview is available
             printf("Photo is ready for BLE transmission!\r\n");
             fflush(stdout);
-            // atkinson_dithering(gray, bitmap, IMG_WIDTH_PX, IMG_WIDTH_PX * IMG_HEIGHT_PX);
-			// print_image(bitmap, sizeof(bitmap));
 
 		  } else {
 			  printf("Converting to grayscale failed! \r\n");
