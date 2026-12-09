@@ -25,7 +25,6 @@
 #include <stdio.h>
 #include <string.h>
 #include "tjpgd.h"
-#include "carys.h" // for testing!
 
 /* USER CODE END Includes */
 
