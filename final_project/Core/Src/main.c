@@ -253,6 +253,7 @@ int out_func (
 }
 
 int convert_to_grayscale(const uint8_t* jpg, uint32_t len) {
+	memset(gray, 0, sizeof(gray)); // clear array beforehand
 	JDEC jdec;
 	JRESULT res;
 	JPG_IO io = {jpg, len, 0};
