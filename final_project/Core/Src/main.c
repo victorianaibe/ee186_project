@@ -311,7 +311,10 @@ void flash_countdown_sequence() {
 		HAL_Delay(300);
 	}
 	HAL_GPIO_WritePin(GPIOF, BUTTON_GPIO, 1);
-	HAL_Delay(1500);
+	HAL_Delay(2000);
+	HAL_GPIO_WritePin(GPIOF, BUTTON_GPIO, 0);
+	HAL_Delay(100);
+	HAL_GPIO_WritePin(GPIOF, BUTTON_GPIO, 1);
 }
 
 /* USER CODE END 0 */
@@ -396,14 +399,15 @@ int main(void)
 	  if (pressed) {
 		pressed = 0;
 
-		// before: flashing timer countdown
-		flash_countdown_sequence();
-
         if (!capture_in_progress && !photo_ready) {
             capture_in_progress = 1; // prevents another capture from starting
+
             printf("Starting camera capture...\r\n");
             /* clear last photo*/
             cam_write(0x04, 0x01);
+
+            flash_countdown_sequence();
+
             /* start capture*/
             cam_write(0x04, 0x02);
             /* check to see if the photo is done*/
