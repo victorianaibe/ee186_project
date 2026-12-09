@@ -22,9 +22,11 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "ov2640_regs.h" /* camera sensor settings */
+#include <stdint.h>
 #include <stdio.h>
 #include <string.h>
 #include "tjpgd.h"
+#include "banners.h"
 
 /* USER CODE END Includes */
 
@@ -172,16 +174,48 @@ void init_printer() {
 	HAL_UART_Transmit(&huart3, init, sizeof(init), HAL_MAX_DELAY);
 }
 
+void center_printer() {
+    uint8_t center[] = {0x1B, 0x61, 0x01}; // center (ESC a 1)
+   	HAL_UART_Transmit(&huart3, center, sizeof(center), HAL_MAX_DELAY);
+}
+
+void load_nv_image(const uint8_t bitmap[], uint32_t width_px, uint32_t height_px, uint32_t len) {
+    // xL xH yL yH
+	uint8_t load_nv_image_header[] = {
+		  width_px / 8, 0, height_px / 8, 0 
+	};
+	HAL_UART_Transmit(&huart3, load_nv_image_header, sizeof(load_nv_image_header), HAL_MAX_DELAY);
+	HAL_UART_Transmit(&huart3, bitmap, len, HAL_MAX_DELAY);
+}
+
+void load_nv_images() {
+    // 0x1C 0x71 n 
+    uint8_t load_nv_images_command[] = {
+		  0x1C, 0x71, 0x02
+	};
+	HAL_UART_Transmit(&huart3, load_nv_images_command, sizeof(load_nv_images_command), HAL_MAX_DELAY);
+    load_nv_image(main_quad_banner, 320, 80, sizeof(main_quad_banner));
+    load_nv_image(cute_banner, 320, 96, sizeof(cute_banner));
+}
+
+void print_nv_image(uint8_t n) {
+    uint8_t print_nv_image[] = {
+        0x1C, 0x70, n, 0x00
+	};
+   	HAL_UART_Transmit(&huart3, print_nv_image, sizeof(print_nv_image), HAL_MAX_DELAY);
+}
+
 void print_image(const uint8_t bitmap[], uint32_t len) {
 	const int num_rows = len / PRINTER_WIDTH_BYTES;
 
+	print_nv_image(2);
+	
 	// 0x1D 0x76 0x30 m xL xH yL yH
 	uint8_t print_image_header[] = {
 		  0x1D, 0x76, 0x30, PRINTER_MODE,
 		  PRINTER_WIDTH_BYTES, 0,
 		  num_rows, 0
 	};
-
 	HAL_UART_Transmit(&huart3, print_image_header, sizeof(print_image_header), HAL_MAX_DELAY);
 	HAL_UART_Transmit(&huart3, bitmap, len, HAL_MAX_DELAY);
 }
@@ -386,6 +420,7 @@ int main(void)
 
   HAL_Delay(1000);
   init_printer();
+  center_printer();
 
   /* USER CODE END 2 */
 
