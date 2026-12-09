@@ -209,6 +209,8 @@ void print_image(const uint8_t bitmap[], uint32_t len) {
 	const int num_rows = len / PRINTER_WIDTH_BYTES;
 
 	print_nv_image(2);
+
+	HAL_UART_Transmit(&huart3, "\n", sizeof("\n"), HAL_MAX_DELAY);
 	
 	// 0x1D 0x76 0x30 m xL xH yL yH
 	uint8_t print_image_header[] = {
