@@ -138,8 +138,10 @@ void HAL_SPI_RxCpltCallback(SPI_HandleTypeDef *hspi){
 
 /* sets pressed to 1 when button is pressed*/
 void HAL_GPIO_EXTI_Callback(uint16_t pin){
-	printf("Button pressed \r\n");
+	// printf("Button pressed \r\n");
 	pressed=1;
+	HAL_GPIO_WritePin(GPIOF, GPIO_PIN_7, 1);
+
 }
 
 /* uses tables to configure the cam sensor*/
@@ -380,12 +382,14 @@ int main(void)
 		pressed = 0;
         if (!capture_in_progress && !photo_ready) {
             capture_in_progress = 1; // prevents another capture from starting
+            printf("Starting camera capture...\r\n");
             /* clear last photo*/
             cam_write(0x04, 0x01);
             /* start capture*/
             cam_write(0x04, 0x02);
             /* check to see if the photo is done*/
             while(!(cam_read(0x41) & 0x08)){}
+            HAL_GPIO_WritePin(GPIOF, GPIO_PIN_7, 0);
             /* the camera holds size of the photo in 3 registers  */
             len = cam_read(0x42)| (cam_read(0x43) << 8) |((cam_read(0x44) & 0x7F) << 16);
             if(len > sizeof(photo)) len = sizeof(photo);
@@ -406,7 +410,8 @@ int main(void)
             prepare_preview(gray, packed_preview);
             printf("Preprocessing time: %lu ms\r\n", HAL_GetTick() - start);
             photo_ready = 1; // valid preview is available
-            printf("Photo is ready for BLE transmission!");
+            printf("Photo is ready for BLE transmission!\r\n");
+            fflush(stdout);
             // atkinson_dithering(gray, bitmap, IMG_WIDTH_PX, IMG_WIDTH_PX * IMG_HEIGHT_PX);
 			// print_image(bitmap, sizeof(bitmap));
 
@@ -418,12 +423,12 @@ int main(void)
 		  capture_in_progress = 0; // allow another capture to start
 	  }
     // BLE command handling
-    if (HAL_UART_Receive(&huart3, &rx_data, 1, 1) == HAL_OK) {
+    if (HAL_UART_Receive(&huart2, &rx_data, 1, 1) == HAL_OK) {
         if (rx_data == 'I') {
             if (photo_ready) {
                 printf("Starting compressed image transmission...\r\n");
                 uint32_t start = HAL_GetTick();
-                HAL_StatusTypeDef status = HAL_UART_Transmit(&huart3, packed_preview, sizeof(packed_preview), 30000);
+                HAL_StatusTypeDef status = HAL_UART_Transmit(&huart2, packed_preview, sizeof(packed_preview), 30000);
                 uint32_t elapsed = HAL_GetTick() - start;
                 printf("UART status: %d\r\n", status);
                 printf("Image transfer time: %lu ms\r\n", elapsed);
@@ -780,6 +785,9 @@ static void MX_GPIO_Init(void)
   HAL_PWREx_EnableVddIO2();
 
   /*Configure GPIO pin Output Level */
+  HAL_GPIO_WritePin(GPIOF, GPIO_PIN_7, GPIO_PIN_RESET);
+
+  /*Configure GPIO pin Output Level */
   HAL_GPIO_WritePin(GPIOD, GPIO_PIN_14, GPIO_PIN_RESET);
 
   /*Configure GPIO pins : PE2 PE3 */
@@ -806,16 +814,21 @@ static void MX_GPIO_Init(void)
 
   /*Configure GPIO pin : PF7 */
   GPIO_InitStruct.Pin = GPIO_PIN_7;
-  GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+  GPIO_InitStruct.Mode = GPIO_MODE_OUTPUT_PP;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
-  GPIO_InitStruct.Alternate = GPIO_AF13_SAI1;
   HAL_GPIO_Init(GPIOF, &GPIO_InitStruct);
 
-  /*Configure GPIO pins : PC0 PC1 PC2 PC3
-                           PC4 PC5 */
-  GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_3
-                          |GPIO_PIN_4|GPIO_PIN_5;
+  /*Configure GPIO pin : PF8 */
+  GPIO_InitStruct.Pin = GPIO_PIN_8;
+  GPIO_InitStruct.Mode = GPIO_MODE_IT_FALLING;
+  GPIO_InitStruct.Pull = GPIO_PULLUP;
+  HAL_GPIO_Init(GPIOF, &GPIO_InitStruct);
+
+  /*Configure GPIO pins : PC1 PC2 PC3 PC4
+                           PC5 */
+  GPIO_InitStruct.Pin = GPIO_PIN_1|GPIO_PIN_2|GPIO_PIN_3|GPIO_PIN_4
+                          |GPIO_PIN_5;
   GPIO_InitStruct.Mode = GPIO_MODE_ANALOG_ADC_CONTROL;
   GPIO_InitStruct.Pull = GPIO_NOPULL;
   HAL_GPIO_Init(GPIOC, &GPIO_InitStruct);
@@ -984,6 +997,9 @@ static void MX_GPIO_Init(void)
   HAL_GPIO_Init(GPIOE, &GPIO_InitStruct);
 
   /* EXTI interrupt init*/
+  HAL_NVIC_SetPriority(EXTI9_5_IRQn, 0, 0);
+  HAL_NVIC_EnableIRQ(EXTI9_5_IRQn);
+
   HAL_NVIC_SetPriority(EXTI15_10_IRQn, 0, 0);
   HAL_NVIC_EnableIRQ(EXTI15_10_IRQn);
 
