@@ -401,7 +401,8 @@ int main(void)
 
         if (!capture_in_progress && !photo_ready) {
             capture_in_progress = 1; // prevents another capture from starting
-
+            uint8_t msg = 'C';
+            HAL_UART_Transmit(&huart2, &msg, 1, 100);
             printf("Starting camera capture...\r\n");
             /* clear last photo*/
             cam_write(0x04, 0x01);
@@ -433,6 +434,8 @@ int main(void)
             prepare_preview(gray, packed_preview);
             printf("Preprocessing time: %lu ms\r\n", HAL_GetTick() - start);
             photo_ready = 1; // valid preview is available
+            uint8_t msg = 'V';
+            HAL_UART_Transmit(&huart2, &msg, 1, 100);
             printf("Photo is ready for BLE transmission!\r\n");
             fflush(stdout);
 
@@ -470,6 +473,8 @@ int main(void)
                 awaiting_decision = 0;
                 photo_ready = 0;
                 pressed = 0;
+                uint8_t msg = 'D';
+                HAL_UART_Transmit(&huart2, &msg, 1, 100);
             }
         }
         else if (rx_data == 'R') {
